@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cbwa1x5tq1b2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_qnwvq"]
+sky_top_color = Color(0.38, 0.45, 0.55, 1)
+sky_horizon_color = Color(0.65, 0.67, 0.7, 1)
+ground_bottom_color = Color(0.2, 0.17, 0.13, 1)
+ground_horizon_color = Color(0.65, 0.67, 0.7, 1)
+
+[sub_resource type="Sky" id="Sky_elqb8"]
+sky_material = SubResource("ProceduralSkyMaterial_qnwvq")
+
+[sub_resource type="Environment" id="Environment_rvslj"]
+background_mode = 2
+sky = SubResource("Sky_elqb8")
+ambient_light_source = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_0bbpv"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rarhs"]
+size = Vector3(2, 2, 2)
+
+[node name="Main" type="Node3D" unique_id=1473493985]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=757849821]
+environment = SubResource("Environment_rvslj")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2050487410]
+transform = Transform3D(0.8658247, 0.35365817, -0.3539399, 0, 0.7073882, 0.7068252, 0.50034744, -0.6119867, 0.6124742, 0, 0, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=1594994754]
+mesh = SubResource("PlaneMesh_0bbpv")
+
+[node name="Crate" type="MeshInstance3D" parent="." unique_id=2031967234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("BoxMesh_rarhs")
+
+[node name="GameCamera" type="Camera3D" parent="." unique_id=1511922362]
+transform = Transform3D(1, 0, 0, 0, 0.9887711, 0.14943814, 0, -0.14943814, 0.9887711, 0, 3, 8)
