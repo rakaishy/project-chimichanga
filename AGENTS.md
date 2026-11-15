@@ -43,6 +43,20 @@ launch that started the current server already opted it out.
 If the tools are missing/errors, do not guess around it — report that the editor
 is not running, and use the headless gate below instead.
 
+### Session handoff gotchas (learned on 2026-11-15)
+
+- The session id embeds the editor PID, so it changes whenever the editor is
+  restarted. `PLUGIN_DISCONNECTED` right after an editor restart is usually
+  transient: call `session_manage(op="list")`, then pass the returned
+  `session_id` explicitly on later calls rather than assuming one session.
+- If the plugin's server dies while an OpenCode `attach` bridge is alive, that
+  bridge can spawn its own server and squat on `:8000`/`:9500`; the editor's
+  plugin then cannot authenticate. Restart the editor — the plugin reclaims the
+  endpoint (capability record `~/.config/godot-ai/capabilities/http-8000.json`).
+- Main scene key is `application/run/main_scene`, set with
+  `project_manage(op="set_main_scene", params={path: ...})`;
+  `project_manage(op="settings_get")` needs that exact key.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
