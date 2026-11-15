@@ -1,0 +1,68 @@
+# project_chimichanga — working rules
+
+3D Godot game. Read this whole file before changing anything.
+
+## Engine facts (verified on this machine)
+
+- Engine: **Godot 4.7.2 stable.arch_linux**, binary `/usr/bin/godot`.
+  Standard build — **no C#/.NET/mono**; do not suggest C# addons or `.csproj`.
+- Renderer: **Forward+** (`config/features = 4.7, Forward Plus`).
+- Physics: **Jolt Physics** (`[physics] 3d/physics_engine="Jolt Physics"`).
+- Project file: `project.godot` at repo root; do not hand-edit unless a key is
+  verified against the engine (e.g. `[editor_plugins] enabled=...`, not `plugin_enabled=`).
+
+## Layout
+
+    project.godot            engine settings (+ editor_plugins enable line)
+    icon.svg                 project icon
+    scenes/                  .tscn scenes (Main.tscn is the entry scene)
+    scripts/                 .gd scripts
+    assets/                  art/audio/data assets
+    addons/godot_ai/         godot-ai MCP bridge addon — DEV TOOL, see below
+
+Create `scenes/`, `scripts/`, `assets/` folders when first needed; keep names
+snake_case for files, PascalCase for node/scene names, `snake_case` for
+variables/functions/signals.
+
+## The MCP bridge (godot-ai 4.4.1)
+
+Chain: OpenCode → `godot-ai attach` (stdio) → python server (`127.0.0.1:8000`
+HTTP, `:9500` WS) → the **GUI editor** process. Every MCP tool needs a live
+editor. Check before using the tools:
+
+    pgrep -a -f "godot --path"          # want the GUI editor process
+    ss -ltnp | grep -E ":(8000|9500)\b"  # want both listeners
+
+Start it (telemetry opted out) with:
+
+    cd ~/Projects/project-chimichanga && GODOT_AI_DISABLE_TELEMETRY=true godot --path . --editor
+
+Telemetry opt-out is the env var above or the dock's Settings-tab switch; the
+launch that started the current server already opted it out.
+
+If the tools are missing/errors, do not guess around it — report that the editor
+is not running, and use the headless gate below instead.
+
+## Verification gates (use these after every change)
+
+GDScript lint/type check, works with or without the editor open:
+
+    godot --path ~/Projects/project-chimichanga --headless --check-only --script <file>.gd
+    # exit 0 = clean; exit 1 + SCRIPT ERROR = fix it. Never claim a script works unrun.
+
+Scene/resource validity comes from the editor through MCP (`scene_save`,
+`scene_get_hierarchy`, `editor_state`). After any MCP edit, screenshot the
+viewport and actually look at the image before continuing.
+
+Never hand-write `.tscn`/`.tres` while the GUI editor owns them — drive them
+through MCP tools so UID/import bookkeeping stays consistent.
+
+## Repo conventions
+
+- `.gitignore` (engine-generated): `.godot/`, `*.cache`, `.DS_Store`. Never
+  commit `.godot/`.
+- Commit after each milestone/increment, imperative one-line subject
+  (`Add player controller`, `Greybox level: add ramps`).
+- `addons/godot_ai/` is committed: it is a dev tool, inert unless a node calls
+  it, and strip it from export presets before shipping (`--exclude` in an
+  export preset or delete the folder in a release build).
