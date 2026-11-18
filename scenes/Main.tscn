@@ -5,6 +5,7 @@
 [ext_resource type="Material" uid="uid://btt1f4lhoyab" path="res://materials/pillar_stone.tres" id="3_nxtc6"]
 [ext_resource type="Material" uid="uid://dma3xlebrwiq" path="res://materials/iron_gate.tres" id="4_jlsqs"]
 [ext_resource type="Material" uid="uid://dv4j4pueaxcgu" path="res://materials/flame.tres" id="5_q8u5g"]
+[ext_resource type="PackedScene" uid="uid://dpsxy76h6de8l" path="res://scenes/Player.tscn" id="6_c01mt"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_lhr70"]
 sky_top_color = Color(0.02, 0.02, 0.07, 1)
@@ -634,4 +635,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
 
 [node name="PlayerSpawn" type="Node3D" parent="." unique_id=728078503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+
+[node name="Player" parent="." unique_id=1134749235 instance=ExtResource("6_c01mt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)

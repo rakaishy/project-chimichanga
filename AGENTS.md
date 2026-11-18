@@ -57,6 +57,23 @@ is not running, and use the headless gate below instead.
   `project_manage(op="set_main_scene", params={path: ...})`;
   `project_manage(op="settings_get")` needs that exact key.
 
+### Godot 4.7 / gameplay gotchas (learned on 2026-11-18, M2)
+
+- Mouse-look: Godot 4 renamed `Input.get_relative_mouse()` to
+  `Input.get_last_mouse_velocity()` (verify with `api_manage(op="get_class")`
+  against the live editor before guessing any class method).
+- A root script's `_init()` runs before an *instanced* sub-scene's children
+  exist, so `get_node("Pitch")` in `_init()` on the Player root throws at game
+  start. Fetch nodes lazily on the first `_process()` frame instead.
+- Batch sub-commands take plugin command names (`create_node`, `delete_node`,
+  `set_property`), not MCP tool ids (`node_create`, ...). Bad batch keys roll
+  the whole batch back — create `.tres` materials before any `material_assign`.
+- `CylinderMesh` has no `radius`; use `top_radius`/`bottom_radius` (+ `height`).
+- `Light3D` uses `light_energy`/`light_color`, not `energy`/`light_color`.
+- Playtest loop: `project_run(mode="main", autosave=true)` →
+  `game_manage(op="debug_status")` (`game_status.status == "live"`) →
+  `editor_screenshot(source="game")` → `project_manage(op="stop")`.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
