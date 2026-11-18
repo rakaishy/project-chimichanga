@@ -148,6 +148,21 @@ is not running, and use the headless gate below instead.
   calls — recover with `project_manage(stop)` + `project_run` and keep one
   whole verify chain inside a single bridge call.
 
+### Godot 4.7 / gameplay gotchas (learned on 2026-11-18, M5: wave director)
+
+- Node lookups from a node are RELATIVE to that node: `get_node("SpawnPoints")`
+  inside `WaveDirector` searched the director's empty subtree and returned
+  null, so waves ticked with zero spawns. Siblings need `get_node("../Name")`.
+- Alive tracking uses `is_instance_valid(ref)` plus
+  `is_instance_valid(e) and (e as Object).is_inside_tree()`; a `queue_free()`d
+  ghoul invalidates its stored ref, so waves clear on real kills only.
+- Kill-clear testing over MCP uses the same entry point as darts:
+  `v.take_damage(999.0)` on each non-Player `CharacterBody3D` via
+  `game_eval`, then re-read `WaveDirector._wave/_state/_alive_count()`.
+- Verified end-to-end: 5 waves (`PER_WAVE=[2,2,3,3,4]`, `SPAWN_GAP=0.9`,
+  `WAVE_GAP=4.0`) advance `wave=0..4`, and after wave 4 clears
+  `_state==3` and `GateNorth` reports `gate=false` (room exit unlocked).
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

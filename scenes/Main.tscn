@@ -7,6 +7,7 @@
 [ext_resource type="Material" uid="uid://dv4j4pueaxcgu" path="res://materials/flame.tres" id="5_q8u5g"]
 [ext_resource type="PackedScene" uid="uid://dpsxy76h6de8l" path="res://scenes/Player.tscn" id="6_c01mt"]
 [ext_resource type="PackedScene" uid="uid://b0rmmeoxfbhjk" path="res://scenes/target_dummy.tscn" id="7_nxtc6"]
+[ext_resource type="Script" path="res://scripts/wave_director.gd" id="8_jlsqs"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_lhr70"]
 sky_top_color = Color(0.02, 0.02, 0.07, 1)
@@ -709,3 +710,6 @@ shape = SubResource("BoxShape3D_mwfav")
 
 [node name="Visual" type="MeshInstance3D" parent="Pillar4" unique_id=242296589]
 mesh = SubResource("BoxMesh_3p2gp")
+
+[node name="WaveDirector" type="Node3D" parent="." unique_id=908787291]
+script = ExtResource("8_jlsqs")
