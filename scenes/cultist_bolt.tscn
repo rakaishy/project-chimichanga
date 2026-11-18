@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bwn16pyhwa5pv"]
+
+[ext_resource type="Script" uid="uid://cs0s8rt1fo3i2" path="res://scripts/cultist_bolt.gd" id="1_63vrk"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ty3r8"]
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_7n0po"]
+radius = 0.16
+height = 0.32
+
+[node name="CultistBolt" type="Node3D" unique_id=435889946]
+script = ExtResource("1_63vrk")
+
+[node name="Glow" type="MeshInstance3D" parent="." unique_id=800626393]
+material_override = SubResource("StandardMaterial3D_ty3r8")
+mesh = SubResource("SphereMesh_7n0po")
+
+[node name="Glint" type="OmniLight3D" parent="." unique_id=1280865358]
+light_color = Color(0.9, 0.25, 0.15, 1)
+light_energy = 1.6
+omni_range = 4.0

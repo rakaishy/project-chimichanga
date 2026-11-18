@@ -163,6 +163,33 @@ is not running, and use the headless gate below instead.
   `WAVE_GAP=4.0`) advance `wave=0..4`, and after wave 4 clears
   `_state==3` and `GateNorth` reports `gate=false` (room exit unlocked).
 
+### Godot 4.7 / gameplay + MCP gotchas (learned on 2026-11-18, M6: cultist + bolts)
+
+- `:=` inference fails on Variant-derived expressions (`var to := pl.global_position
+  - global_position`, `var dist := to.length()`, `var tgt := pl.global_position + …`):
+  annotate explicitly (`var to: Vector3 =`, `var dist: float =`). The analyzer cannot
+  infer types through dynamic Variant member calls.
+- `node_set_property` takes singular `property` + `value` keys; a `properties` dict
+  is rejected.
+- Inline scene sub-resources via `resource_manage(op="create", params={type,
+  properties, path, property})` (SphereMesh→`mesh`, CapsuleShape3D→`shape`);
+  inline materials via `material_manage(op="apply_preset", preset="emissive",
+  node_path=...)`. `node_set_property` on Color/float props accepts plain dicts/numbers.
+- Projectile greybox without collision shapes: `Node3D` + distance-based hit test
+  vs the player eye + `translate(-transform.basis.z * SPEED * delta)`; no
+  `Area3D`/`CharacterBody3D` needed for a dodgable bolt.
+- Wave director mixed spawns: `SPAWN_TABLE` = array of String-name rows keyed to
+  `preload()`ed scenes + `_in_wave` per-wave index; keep both `preload()`s static
+  (inside the branch) so the analyzer resolves them.
+- Cultist greybox: `HEALTH 30` (dart `DAMAGE 34` = one-shot), fight band
+  MIN_DIST 7 / MAX_DIST 13 m, casts at CAST_RANGE 20 with CAST_CD 2.3, lead
+  LEAD 0.3; bolt SPEED 19, DAMAGE 15, HIT_DIST 0.95, LIFETIME 3.0.
+- HP drops in playtests mix bolt (15) and ghoul touch (12) sources — attribute
+  before claiming a damage path is verified (a 24-pt drop was 2 ghoul touches).
+- Kill-clear works through the same entry point as darts:
+  `v.take_damage(34.0)` on the Cultist → `queue_free` → `_alive_count()` prunes
+  → director advances wave and `GateNorth` logic unchanged.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

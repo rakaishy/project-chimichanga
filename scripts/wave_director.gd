@@ -1,11 +1,17 @@
 extends Node3D
 
 # WaveDirector: runs the room's ghoul waves from SpawnPoints and frees the
-# room gate when the last wave clears. Greybox drives ghouls only; rooms 2-4
+# room gate when the last wave clears. Greybox drives ghouls and cultists (M6); rooms 2-4
 # hook in at M7-M8.
 
 const WAVES := 5
-const PER_WAVE := [2, 2, 3, 3, 4]
+const SPAWN_TABLE := [
+	["ghoul", "ghoul"],
+	["ghoul", "cultist"],
+	["ghoul", "cultist", "ghoul"],
+	["cultist", "ghoul", "cultist"],
+	["ghoul", "ghoul", "cultist", "cultist"],
+]
 const SPAWN_GAP := 0.9
 const WAVE_GAP := 4.0
 const START_DELAY := 2.5
@@ -15,6 +21,7 @@ var _to_spawn := 0
 var _timer := START_DELAY
 var _state := 0
 var _spawn_i := 0
+var _in_wave := 0
 var _alive: Array = []
 var _spawn_points: Variant = null
 
@@ -42,7 +49,8 @@ func _next_wave() -> void:
 		_open_gate()
 		_state = 3
 		return
-	_to_spawn = PER_WAVE[_wave]
+	_to_spawn = SPAWN_TABLE[_wave].size()
+	_in_wave = 0
 	_state = 1
 	# beat between waves; the first wave starts right away after START_DELAY
 	_timer = WAVE_GAP if _wave > 0 else 0.0
@@ -60,11 +68,16 @@ func _spawn_one() -> void:
 		return
 	var pt: Variant = kids[_spawn_i % kids.size()]
 	_spawn_i += 1
-	var sp: Variant = pt.global_position
-	var g = preload("res://scenes/ghoul.tscn").instantiate()
-	g.global_position = Vector3(sp)
-	get_tree().current_scene.add_child(g)
-	_alive.append(g)
+	var table: Array = SPAWN_TABLE[_wave]
+	var key: String = table[_in_wave % table.size()]
+	_in_wave += 1
+	var scene_res: Variant = preload("res://scenes/ghoul.tscn")
+	if key == "cultist":
+		scene_res = preload("res://scenes/cultist.tscn")
+	var e = scene_res.instantiate()
+	e.global_position = Vector3(pt.global_position)
+	get_tree().current_scene.add_child(e)
+	_alive.append(e)
 
 
 func _open_gate() -> void:
