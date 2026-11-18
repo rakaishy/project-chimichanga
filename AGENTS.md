@@ -97,6 +97,22 @@ is not running, and use the headless gate below instead.
   `Input.action_press`, so `is_action_just_pressed` fires normally.
 - GDScript: `for x in coll:` (never `:=` in a for header).
 
+### Godot 4.7 / MCP gotchas (learned on 2026-11-18, M4)
+
+- ProgressBar *display* is driven by `ratio` (0..1), not `value`; plain
+  `set_property` on `ratio` works, `begin_stylebox` is not a property — bar
+  colors come from `theme_manage(op="stylebox_override", slot="background"|"fill")`.
+- The plugin's UndoRedo rollback can silently revert files on disk *below* the
+  last commit after a failed batch/patch. Before continuing any milestone,
+  `git diff` touched files; if they regressed, `git checkout HEAD -- <file>`
+  then re-apply small targeted edits. Never trust a file right after a failed
+  MCP write.
+- The GUI editor keeps a stale in-memory copy of externally-edited scripts
+  (its buffer may lag disk by a whole milestone). The *game process* loads from
+  disk, so disk edits are testable via `project_run` immediately — but keep
+  editor-side MCP writes minimal and re-verify with `script_manage(op="read")`
+  before patching against an anchor.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

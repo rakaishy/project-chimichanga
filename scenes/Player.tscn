@@ -6,6 +6,54 @@
 radius = 0.4
 height = 1.8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p0vlq"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.08, 0.09, 0.14, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v6fml"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.25, 0.43, 0.86, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3li8b"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.08, 0.09, 0.14, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mdl7e"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.9, 0.47, 0.16, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
 [node name="Player" type="CharacterBody3D" unique_id=1134749235]
 script = ExtResource("1_p0vlq")
 
@@ -18,3 +66,40 @@ shape = SubResource("CapsuleShape3D_v6fml")
 [node name="Camera" type="Camera3D" parent="Pitch" unique_id=330240924]
 current = true
 far = 200.0
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1327521478]
+
+[node name="ManaBar" type="ProgressBar" parent="Hud" unique_id=1521170256]
+offset_left = 28.0
+offset_top = 28.0
+offset_right = 268.0
+offset_bottom = 55.0
+theme_override_styles/background = SubResource("StyleBoxFlat_p0vlq")
+theme_override_styles/fill = SubResource("StyleBoxFlat_v6fml")
+value = 100.0
+show_percentage = false
+
+[node name="CdBar" type="ProgressBar" parent="Hud" unique_id=530705716]
+offset_left = 28.0
+offset_top = 50.0
+offset_right = 268.0
+offset_bottom = 77.0
+theme_override_styles/background = SubResource("StyleBoxFlat_3li8b")
+theme_override_styles/fill = SubResource("StyleBoxFlat_mdl7e")
+max_value = 1.0
+show_percentage = false
+
+[node name="SpellLabel" type="Label" parent="Hud" unique_id=240101393]
+offset_left = 28.0
+offset_top = 66.0
+offset_right = 29.0
+offset_bottom = 89.0
+theme_override_font_sizes/font_size = 14
+text = "EMBER DART"
+
+[node name="Crosshair" type="ColorRect" parent="Hud" unique_id=666841690]
+offset_left = 572.0
+offset_top = 320.0
+offset_right = 580.0
+offset_bottom = 328.0
+color = Color(0.9, 0.9, 0.9, 0.6)

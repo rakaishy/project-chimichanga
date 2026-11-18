@@ -17,6 +17,9 @@ const EYE := 1.62
 # spell slot 1: Ember Dart (mana cost arrives with the HUD milestone)
 const CAST_CD := 0.45
 const DART_SCENE := "res://scenes/ember_dart.tscn"
+const MANA_MAX := 100.0
+const MANA_COST := 18.0
+const MANA_REGEN := 22.0
 
 var _yaw := 0.0
 var _pitch_v := 0.0
@@ -28,6 +31,9 @@ var _pitch_node: Node3D = null
 var _camera: Camera3D = null
 var _dart_scene: PackedScene = null
 var _cast_cd := 0.0
+var _mana := MANA_MAX
+var _mana_bar: ProgressBar = null
+var _cd_bar: ProgressBar = null
 
 func _process(delta: float) -> void:
 	# lazy fetch: an instanced scene's children may not exist at _init,
@@ -35,6 +41,8 @@ func _process(delta: float) -> void:
 	if _pitch_node == null:
 		_pitch_node = get_node("Pitch")
 		_camera = get_node("Pitch/Camera")
+		_mana_bar = get_node("Hud/ManaBar")
+		_cd_bar = get_node("Hud/CdBar")
 		_pitch_node.position = Vector3(0.0, EYE, 0.0)
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -57,12 +65,24 @@ func _process(delta: float) -> void:
 		_camera.position.x = sin(_bob * 0.5) * 0.03
 	else:
 		_camera.position = _camera.position.lerp(Vector3.ZERO, minf(1.0, 12.0 * delta))
+	# HUD readouts: ProgressBar.ratio is the visible display property
+	# (fetch done in the lazy block above; guard for HUD-less builds)
+	# mana fraction and cooldown readiness, both 0..1
+	# cd ratio: 1.0 = ready, 0.0 = just cast
+	if _mana_bar != null:
+		_mana_bar.ratio = _mana / MANA_MAX
+	if _cd_bar != null:
+		_cd_bar.ratio = 1.0 - _cast_cd / CAST_CD
 
 func _physics_process(delta: float) -> void:
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	_cast_cd = maxf(0.0, _cast_cd - delta)
-	if _cast_cd <= 0.0 and Input.is_action_just_pressed("cast"):
+	# mana regenerates when the cast cooldown is up
+	if _cast_cd <= 0.0:
+		_mana = minf(MANA_MAX, _mana + MANA_REGEN * delta)
+	if _cast_cd <= 0.0 and Input.is_action_just_pressed("cast") and _mana >= MANA_COST:
 		_cast_cd = CAST_CD
+		_mana -= MANA_COST
 		_spawn_dart()
 	# local input vector: -Z is forward
 	var dir := Vector3(
