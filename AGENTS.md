@@ -74,6 +74,29 @@ is not running, and use the headless gate below instead.
   `game_manage(op="debug_status")` (`game_status.status == "live"`) →
   `editor_screenshot(source="game")` → `project_manage(op="stop")`.
 
+### Godot 4.7 / MCP gotchas (learned on 2026-11-18, M3)
+
+- A failed `undo: true` batch can roll the editor UndoRedo stack back *past*
+  earlier `script_patch`/`script_create` writes, silently reverting files on
+  disk. After any failed batch, re-read touched scripts from disk before
+  continuing; prefer `undo: false` and re-verify each batch result.
+- All script edits while the editor runs should go through MCP
+  (`script_patch`/`script_create`), never shell/file edits: the editor buffer
+  and disk diverge otherwise (editor later overwrites disk with its stale copy).
+  `script_create(overwrite: true)` rewrites a file atomically in both.
+- Editor refuses writes while playing (`EDITOR_NOT_READY: editor_state=playing`)
+  — `project_manage(op="stop")` first, then patch, then relaunch.
+- Game-side expression eval is `editor_manage(op="game_eval", params={code})`,
+  not `game_manage(op="eval")`; static typing means `find_node`/`get_children`
+  results need `as StaticBody3D` before `.health`-style member access.
+- Backgrounded/unfocused game window freezes the loop: `debug_status` shows
+  `state.loop_live == false` (eval then fails with EVAL_GAME_NOT_READY).
+  Stop and relaunch the run to regain focus.
+- `game_manage(op="input_sequence", params={steps: [{action, at_frame,
+  pressed?}], settle_frames})` drives reproducible frame-timed input via
+  `Input.action_press`, so `is_action_just_pressed` fires normally.
+- GDScript: `for x in coll:` (never `:=` in a for header).
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

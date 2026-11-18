@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://b0rmmeoxfbhjk"]
+
+[ext_resource type="Script" uid="uid://eso8uv710eo7" path="res://scripts/target_dummy.gd" id="1_un3aw"]
+[ext_resource type="Material" uid="uid://btt1f4lhoyab" path="res://materials/pillar_stone.tres" id="2_d1a47"]
+[ext_resource type="Material" uid="uid://dlmb2cu6fsev7" path="res://materials/stone_wall.tres" id="3_pvpe8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5uffm"]
+size = Vector3(0.7, 1.8, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2xfog"]
+size = Vector3(0.6, 1.5, 0.6)
+
+[sub_resource type="SphereMesh" id="SphereMesh_3r11e"]
+radius = 0.22
+height = 0.44
+radial_segments = 10
+rings = 5
+
+[node name="TargetDummy" type="StaticBody3D" unique_id=2072796342]
+script = ExtResource("1_un3aw")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1106123803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_5uffm")
+
+[node name="Torso" type="MeshInstance3D" parent="." unique_id=20136531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = ExtResource("2_d1a47")
+mesh = SubResource("BoxMesh_2xfog")
+
+[node name="Head" type="MeshInstance3D" parent="." unique_id=1498882817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+material_override = ExtResource("3_pvpe8")
+mesh = SubResource("SphereMesh_3r11e")

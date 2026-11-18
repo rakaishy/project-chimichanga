@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://c5wjs54iurtgw"]
+
+[ext_resource type="Script" uid="uid://dkl2f6w85g72f" path="res://scripts/ember_dart.gd" id="1_i5tik"]
+[ext_resource type="Material" uid="uid://dv4j4pueaxcgu" path="res://materials/flame.tres" id="2_y4fsi"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_7t6vk"]
+radius = 0.12
+
+[sub_resource type="SphereMesh" id="SphereMesh_rxsfy"]
+radius = 0.11
+height = 0.22
+radial_segments = 12
+rings = 6
+
+[node name="EmberDart" type="Area3D" unique_id=531670025]
+script = ExtResource("1_i5tik")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1964082870]
+shape = SubResource("SphereShape3D_7t6vk")
+
+[node name="Ball" type="MeshInstance3D" parent="." unique_id=696126439]
+material_override = ExtResource("2_y4fsi")
+mesh = SubResource("SphereMesh_rxsfy")

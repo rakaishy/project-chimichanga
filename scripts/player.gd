@@ -14,6 +14,10 @@ const DASH_CD := 0.9
 const DASH_DIST := 3.2
 const EYE := 1.62
 
+# spell slot 1: Ember Dart (mana cost arrives with the HUD milestone)
+const CAST_CD := 0.45
+const DART_SCENE := "res://scenes/ember_dart.tscn"
+
 var _yaw := 0.0
 var _pitch_v := 0.0
 var _bob := 0.0
@@ -22,6 +26,8 @@ var _dash_cd := 0.0
 var _dash_dir := Vector3.ZERO
 var _pitch_node: Node3D = null
 var _camera: Camera3D = null
+var _dart_scene: PackedScene = null
+var _cast_cd := 0.0
 
 func _process(delta: float) -> void:
 	# lazy fetch: an instanced scene's children may not exist at _init,
@@ -54,6 +60,10 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_dash_cd = maxf(0.0, _dash_cd - delta)
+	_cast_cd = maxf(0.0, _cast_cd - delta)
+	if _cast_cd <= 0.0 and Input.is_action_just_pressed("cast"):
+		_cast_cd = CAST_CD
+		_spawn_dart()
 	# local input vector: -Z is forward
 	var dir := Vector3(
 		(Input.get_action_strength("move_right") - Input.get_action_strength("move_left")),
@@ -96,3 +106,11 @@ func _physics_process(delta: float) -> void:
 	# fell out of the world: clamp under the floor
 	if global_position.y < -30.0:
 		global_position = Vector3(global_position.x, 0.5, global_position.z)
+
+func _spawn_dart() -> void:
+	if _dart_scene == null:
+		_dart_scene = load(DART_SCENE)
+	var dart := _dart_scene.instantiate()
+	get_tree().current_scene.add_child(dart)
+	var cam := _camera.global_transform
+	dart.global_transform = Transform3D(cam.basis, cam.origin - cam.basis.z * 0.6)

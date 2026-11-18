@@ -6,6 +6,7 @@
 [ext_resource type="Material" uid="uid://dma3xlebrwiq" path="res://materials/iron_gate.tres" id="4_jlsqs"]
 [ext_resource type="Material" uid="uid://dv4j4pueaxcgu" path="res://materials/flame.tres" id="5_q8u5g"]
 [ext_resource type="PackedScene" uid="uid://dpsxy76h6de8l" path="res://scenes/Player.tscn" id="6_c01mt"]
+[ext_resource type="PackedScene" uid="uid://b0rmmeoxfbhjk" path="res://scenes/target_dummy.tscn" id="7_nxtc6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_lhr70"]
 sky_top_color = Color(0.02, 0.02, 0.07, 1)
@@ -639,3 +640,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
 
 [node name="Player" parent="." unique_id=1134749235 instance=ExtResource("6_c01mt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+
+[node name="Dummy1" parent="." unique_id=2072796342 instance=ExtResource("7_nxtc6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="Dummy2" parent="." unique_id=1269176200 instance=ExtResource("7_nxtc6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
+
+[node name="Dummy3" parent="." unique_id=29691417 instance=ExtResource("7_nxtc6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2)
