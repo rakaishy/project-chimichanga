@@ -20,6 +20,7 @@ const DART_SCENE := "res://scenes/ember_dart.tscn"
 const MANA_MAX := 100.0
 const MANA_COST := 18.0
 const MANA_REGEN := 22.0
+const HP_MAX := 100.0
 
 var _yaw := 0.0
 var _pitch_v := 0.0
@@ -32,6 +33,7 @@ var _camera: Camera3D = null
 var _dart_scene: PackedScene = null
 var _cast_cd := 0.0
 var _mana := MANA_MAX
+var _hp := HP_MAX
 var _mana_bar: ProgressBar = null
 var _cd_bar: ProgressBar = null
 
@@ -134,3 +136,21 @@ func _spawn_dart() -> void:
 	get_tree().current_scene.add_child(dart)
 	var cam := _camera.global_transform
 	dart.global_transform = Transform3D(cam.basis, cam.origin - cam.basis.z * 0.6)
+func take_damage(amount: float) -> void:
+	_hp -= amount
+	if _hp <= 0.0:
+		_respawn()
+
+func _respawn() -> void:
+	_hp = HP_MAX
+	_cast_cd = 0.0
+	_dash_t = 0.0
+	_dash_cd = 0.0
+	_dash_dir = Vector3.ZERO
+	velocity = Vector3.ZERO
+	var sp: Variant = get_tree().current_scene.get_node("PlayerSpawn")
+	if sp != null:
+		# PlayerSpawn sits on the floor at y=0; the capsule center is 0.9 up
+		global_position = sp.global_position + Vector3(0.0, 1.2, 0.0)
+	_yaw = 0.0
+	_pitch_v = 0.0

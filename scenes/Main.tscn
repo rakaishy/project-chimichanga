@@ -226,6 +226,30 @@ size = Vector3(5.6, 5.2, 0.5)
 [sub_resource type="BoxMesh" id="BoxMesh_fcv70"]
 size = Vector3(5.6, 5.2, 0.5)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_nxtc6"]
+size = Vector3(1.6, 6, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jlsqs"]
+size = Vector3(1.4, 6, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q8u5g"]
+size = Vector3(1.6, 6, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lhr70"]
+size = Vector3(1.4, 6, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wp0k4"]
+size = Vector3(1.6, 6, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bjd11"]
+size = Vector3(1.4, 6, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mwfav"]
+size = Vector3(1.6, 6, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3p2gp"]
+size = Vector3(1.4, 6, 1.4)
+
 [node name="Main" type="Node3D" unique_id=1473493985]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=757849821]
@@ -649,3 +673,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
 
 [node name="Dummy3" parent="." unique_id=29691417 instance=ExtResource("7_nxtc6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2)
+
+[node name="Pillar1" type="StaticBody3D" parent="." unique_id=1201979987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -18)
+
+[node name="Shape" type="CollisionShape3D" parent="Pillar1" unique_id=592605394]
+shape = SubResource("BoxShape3D_nxtc6")
+
+[node name="Visual" type="MeshInstance3D" parent="Pillar1" unique_id=712435154]
+mesh = SubResource("BoxMesh_jlsqs")
+
+[node name="Pillar2" type="StaticBody3D" parent="." unique_id=588722448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -24)
+
+[node name="Shape" type="CollisionShape3D" parent="Pillar2" unique_id=1518353630]
+shape = SubResource("BoxShape3D_q8u5g")
+
+[node name="Visual" type="MeshInstance3D" parent="Pillar2" unique_id=836006579]
+mesh = SubResource("BoxMesh_lhr70")
+
+[node name="Pillar3" type="StaticBody3D" parent="." unique_id=1015657762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -30)
+
+[node name="Shape" type="CollisionShape3D" parent="Pillar3" unique_id=1880701651]
+shape = SubResource("BoxShape3D_wp0k4")
+
+[node name="Visual" type="MeshInstance3D" parent="Pillar3" unique_id=1494787022]
+mesh = SubResource("BoxMesh_bjd11")
+
+[node name="Pillar4" type="StaticBody3D" parent="." unique_id=1420778286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -36)
+
+[node name="Shape" type="CollisionShape3D" parent="Pillar4" unique_id=1626142094]
+shape = SubResource("BoxShape3D_mwfav")
+
+[node name="Visual" type="MeshInstance3D" parent="Pillar4" unique_id=242296589]
+mesh = SubResource("BoxMesh_3p2gp")

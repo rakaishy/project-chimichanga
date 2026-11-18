@@ -113,6 +113,41 @@ is not running, and use the headless gate below instead.
   editor-side MCP writes minimal and re-verify with `script_manage(op="read")`
   before patching against an anchor.
 
+### Godot 4.7 / gameplay + MCP gotchas (learned on 2026-11-18, M5: ghoul + player HP)
+
+- 4.7 renamed the action-press API: `Input.map_action` does NOT exist; the
+  calls are `Input.action_press(name)` / `Input.action_release(name)` (it is
+  on `Input`, not on `InputMap`).
+- `game_manage(input_sequence)` pressing "cast" does NOT fire the mouse-button
+  cast in-game (mana/cd untouched). Drive casts from `game_eval` with
+  `Input.action_press("cast")` + settle + `action_release`.
+- eval/GDScript traps in this build: `String(...)` constructor rejects an
+  already-String arg (use the `str()` global); no `?:` ternary (use `a if c
+  else b`); `get_child("Name")` wants an int — use `get_node("Name")` held in
+  a `Variant`-annotated var (`var v: Variant = cs.get_node("Player")`) so
+  dynamic member calls compile; `:=` inference fails on `load()`/`.instantiate()`/
+  `get_node()` — use `=`.
+- Second instance of a PackedScene gets an auto-name like
+  `@CharacterBody3D@3`; iterate children by class
+  (`if n is CharacterBody3D and v.name != "Player"`), not name prefix.
+- Player HP: `HP_MAX 100`; `take_damage()` → `_respawn()` teleports to
+  PlayerSpawn `(0,0,13)` + `(0,1.2,0)` and resets hp/yaw/pitch/velocity.
+  Full lose screen deferred to M10.
+- Ghoul greybox: CharacterBody3D chaser `HEALTH 40` (darts 34 → 2 hits),
+  `TOUCH_DAMAGE 12` cooldown-gated; lunge band 2.2–5.5 m (SPEED 3.1,
+  LUNGE_SPEED 7.2, LUNGE_CD 2.4); finds the player via
+  `get_tree().current_scene.get_node("Player")` (no groups); death = queue_free.
+- `scene_manage(op="create")` params are `path`/`root_type`/`root_name`;
+  `script_attach(path, script_path)`; batch sub-commands are plugin names
+  (`create_node`, `set_property`, `delete_node`, ...). `scene_save` persists
+  editor memory; a play session's autosave did NOT inject eval-spawned ghouls
+  into Main.tscn (diff-verified clean).
+- Arena cover: `Pillar1..4` StaticBody3D direct children of /Main (x=15,
+  z=-12-6i). Ghoul LOS/nav deferred: collision blocks them against walls.
+- `EVAL_GAME_NOT_READY` recurs whenever the game window idles between MCP
+  calls — recover with `project_manage(stop)` + `project_run` and keep one
+  whole verify chain inside a single bridge call.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
