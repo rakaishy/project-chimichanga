@@ -190,6 +190,21 @@ is not running, and use the headless gate below instead.
   `v.take_damage(34.0)` on the Cultist → `queue_free` → `_alive_count()` prunes
   → director advances wave and `GateNorth` logic unchanged.
 
+### Godot 4.7 / MCP gotchas (learned on 2026-11-18, M6: damage vignette)
+
+- Full-screen HUD overlay: ColorRect as LAST child of `Hud`, `anchor_right`/`anchor_bottom`
+  = 1.0 with all offsets 0 → viewport rect; set `mouse_filter` = 2 (IGNORE) so it never
+  swallows clicks.
+- ShaderMaterial `.tres` via `material_manage(op="create", type="shader", shader_path=…)`;
+  assign to a CanvasItem with `op="assign"` `slot="canvas"` (property `material`).
+- Runtime uniform push: `(rect.material as ShaderMaterial).set_shader_parameter("flash", v)`
+  each `_process` frame; heat `_vig` set in `take_damage()`, decays `delta * 1.6`.
+- A `script_patch` can land with wrong indentation that a *stale-passed* gate missed —
+  after every patch, re-gate and inspect the diff with `cat -A`; a mis-indented line is
+  a parse error even when the previous gate passed on pre-patch contents.
+- A full rescan (`filesystem_manage op="scan"`) makes newly created `res://assets/`
+  files known to the editor before `shader_create`/material `create` reference them.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dpsxy76h6de8l"]
 
 [ext_resource type="Script" uid="uid://bikq4ivrp5ooq" path="res://scripts/player.gd" id="1_p0vlq"]
+[ext_resource type="Material" uid="uid://iikiu33q7x1x" path="res://assets/vignette_mat.tres" id="2_v6fml"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v6fml"]
 radius = 0.4
@@ -103,3 +104,10 @@ offset_top = 320.0
 offset_right = 580.0
 offset_bottom = 328.0
 color = Color(0.9, 0.9, 0.9, 0.6)
+
+[node name="Vignette" type="ColorRect" parent="Hud" unique_id=386806683]
+material = ExtResource("2_v6fml")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

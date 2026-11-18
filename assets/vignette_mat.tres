@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://iikiu33q7x1x"]
+
+[ext_resource type="Shader" uid="uid://bisdxq52ss47a" path="res://assets/damage_vignette.gdshader" id="1_8v1wa"]
+
+[resource]
+shader = ExtResource("1_8v1wa")
+shader_parameter/flash = 0.0

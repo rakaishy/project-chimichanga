@@ -36,6 +36,8 @@ var _mana := MANA_MAX
 var _hp := HP_MAX
 var _mana_bar: ProgressBar = null
 var _cd_bar: ProgressBar = null
+var _vig := 0.0
+var _vig_rect: ColorRect = null
 
 func _process(delta: float) -> void:
 	# lazy fetch: an instanced scene's children may not exist at _init,
@@ -45,6 +47,7 @@ func _process(delta: float) -> void:
 		_camera = get_node("Pitch/Camera")
 		_mana_bar = get_node("Hud/ManaBar")
 		_cd_bar = get_node("Hud/CdBar")
+		_vig_rect = get_node("Hud/Vignette")
 		_pitch_node.position = Vector3(0.0, EYE, 0.0)
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -75,6 +78,11 @@ func _process(delta: float) -> void:
 		_mana_bar.ratio = _mana / MANA_MAX
 	if _cd_bar != null:
 		_cd_bar.ratio = 1.0 - _cast_cd / CAST_CD
+	# damage vignette: decay heat, push it to the shader uniform
+	if _vig > 0.0:
+		_vig = maxf(0.0, _vig - delta * 1.6)
+	if _vig_rect != null:
+		(_vig_rect.material as ShaderMaterial).set_shader_parameter("flash", _vig)
 
 func _physics_process(delta: float) -> void:
 	_dash_cd = maxf(0.0, _dash_cd - delta)
@@ -138,6 +146,7 @@ func _spawn_dart() -> void:
 	dart.global_transform = Transform3D(cam.basis, cam.origin - cam.basis.z * 0.6)
 func take_damage(amount: float) -> void:
 	_hp -= amount
+	_vig = 1.0
 	if _hp <= 0.0:
 		_respawn()
 
