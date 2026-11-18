@@ -1,8 +1,8 @@
 extends Node3D
 
 # WaveDirector: runs the room's ghoul waves from SpawnPoints and frees the
-# room gate when the last wave clears. Greybox drives ghouls and cultists (M6); rooms 2-4
-# hook in at M7-M8.
+# room gate when the last wave clears. One instance per room: the per-instance
+# config below (spawn_group/wait_gate/open_south/open_gate) chains the four rooms.
 
 const WAVES := 5
 const SPAWN_TABLE := [
@@ -15,6 +15,11 @@ const SPAWN_TABLE := [
 const SPAWN_GAP := 0.9
 const WAVE_GAP := 4.0
 const START_DELAY := 2.5
+
+@export var spawn_group := "SpawnPoints"
+@export var wait_gate := ""
+@export var open_south := ""
+@export var open_gate := "Gates/GateNorth"
 
 var _wave := -1
 var _to_spawn := 0
@@ -29,7 +34,11 @@ func _physics_process(delta: float) -> void:
 	_prune_alive()
 	_timer -= delta
 	if _state == 0:
+		# chained rooms: stay idle until the previous director frees its gate
 		if _timer <= 0.0:
+			if not _room_open():
+				return
+			_open_south()
 			_next_wave()
 	elif _state == 1:
 		if _timer <= 0.0:
@@ -58,7 +67,7 @@ func _next_wave() -> void:
 
 func _spawn_one() -> void:
 	if _spawn_points == null:
-		_spawn_points = get_node("../SpawnPoints")
+		_spawn_points = get_node("../" + spawn_group)
 		# SpawnPoints is our sibling under the room root: path lookup via the
 		# parent ("../SpawnPoints"). A bare get_node() searched our subtree.
 		if _spawn_points == null:
@@ -80,10 +89,28 @@ func _spawn_one() -> void:
 	_alive.append(e)
 
 
+func _room_open() -> bool:
+	# chained rooms: wait until the previous room's exit gate is freed
+	# a freed gate is gone from the tree, so get_node returns null
+	if wait_gate == "":
+		return true
+	return get_node("../" + wait_gate) == null
+
+
+func _open_south() -> void:
+	# this room's south door opens as its waves start; runs once because
+	# _state leaves 0 right after the caller. Entry Crypt has no south gate.
+	if open_south == "":
+		return
+	var g: Variant = get_node("../" + open_south)
+	if g != null:
+		(g as Object).queue_free()
+
+
 func _open_gate() -> void:
-	# Entry Crypt exit: the north gate slab is freed once waves clear.
-	# GateEnd stays closed until the later rooms are wired at M7.
-	var gate: Variant = get_node("../Gates/GateNorth")
+	# Room exit: free this instance's open_gate slab once its waves clear.
+	# Entry frees GateNorth; the Armory frees GateArmNorth; chains in order.
+	var gate: Variant = get_node("../" + open_gate)
 	# GateNorth is our sibling subtree: parent-relative path, since a bare
 	# get_node searched our own empty subtree.
 	if gate != null:

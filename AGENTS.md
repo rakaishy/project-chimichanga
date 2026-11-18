@@ -205,6 +205,38 @@ is not running, and use the headless gate below instead.
 - A full rescan (`filesystem_manage op="scan"`) makes newly created `res://assets/`
   files known to the editor before `shader_create`/material `create` reference them.
 
+### Godot 4.7 / MCP gotchas (learned on 2026-11-18, M7: room 2 + chained directors)
+
+- Per-instance scene config must be `@export var` — plain `var` members are not
+  node properties and `node_set_property` rejects them (PROPERTY_NOT_ON_CLASS).
+  A second director = new root Node3D + `script_attach` + `@export` overrides
+  (`spawn_group`/`wait_gate`/`open_south`/`open_gate`), not a second PackedScene.
+- Chain polling: `queue_free()`d gate drops out of the tree, so the next director
+  waits on `get_node("../" + wait_gate) == null`; `_open_south()` runs once because
+  `_state` leaves 0 right after. `wait_gate=""` (Entry) starts immediately.
+- Room 2 Armory: floor z −22.6..−46.6, 7 m walls, north wall z=−46.3 with closed
+  `GateArmNorth`; old `GateEnd` (corridor stub) doubles as the Armory's south door,
+  freed at WaveDirector2 activation; `SpawnPoints2` Spawn5..9; root `Pillar1..4`
+  relocated inside as cover (they had been floating east of the crypt wall).
+- `batch_execute`: `undo` defaults to TRUE — pass `undo: false`; a failing command
+  stops the batch at that index (earlier successes stay applied). Sub-keys are
+  plugin names: `create_node` {type,name,parent_path} (parent_path "/Main/...",
+  root = "/Main"), `set_property` {path,property,value}, `delete_node` {path}.
+- `set_property` vector values are dicts {x,y,z} on "position"/"global_position"
+  ("transform" wants {basis,origin} — avoid it). `material_override` accepts a
+  "res://....tres" string directly.
+- `resource_manage(op="create")` writes INLINE sub-resources of the OPEN scene:
+  `path` = scene-relative node path ("/Main/.../col"), `property` = slot
+  ("shape"/"mesh"); BoxShape3D/BoxMesh want `properties: {size: {x,y,z}}` (flat
+  x/y/z keys → PROPERTY_NOT_ON_CLASS).
+- `game_manage op="next_frame"` takes NO params (single frame). Advance time with
+  `input_sequence` {steps:[{action,at_frame,pressed}], settle_frames:n} (pressed:false
+  released step just advances frames).
+- Launch race: "game is still starting / helper not registered" right after
+  `project_run` is transient — retry the eval chain. Errors flagged
+  `recent_errors_may_predate_run=true` can be stale noise: check file:line before
+  chasing them (a reported `player.gd _init` line was a fixed pre-M2 crash).
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
