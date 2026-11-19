@@ -22,6 +22,8 @@ const SPELLS := [
 		"scene": "res://scenes/frostbolt.tscn"},
 	{"cost": 30.0, "cd": 0.8, "label": "CHAIN LIGHTNING",
 		"scene": "res://scenes/chainlightning.tscn"},
+	{"cost": 40.0, "cd": 1.2, "label": "FIRESTORM",
+		"scene": "res://scenes/firestorm.tscn"},
 ]
 const MANA_MAX := 100.0
 const MANA_REGEN := 22.0

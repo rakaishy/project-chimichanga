@@ -312,6 +312,33 @@ is not running, and use the headless gate below instead.
    Transform3D()" but placement still resolves correctly (Main root is
    identity). Pre-existing log noise in every run, harmless.
 
+### Godot 4.7 / gotchas (learned on 2026-11-19, M8: firestorm AoE spell)
+
+ - GDScript 4 RESERVES `_init` as a virtual method: a helper named `_init()`
+   is auto-called at script-instance creation, BEFORE the node enters the
+   tree: reading `global_transform` there logs `!is_inside_tree()` and
+   returns identity (AoE aimed at world origin), and the explicit call from
+   `_process` ran it twice (double-spawned child). Gate passes clean; only
+   the LIVE game shows it. Rename such helpers (`_setup`).
+ - firestorm.gd verified pattern: Node3D lobbed projectile, `_from.lerp(_to,
+   _t)` + `ARC * sin(_t * PI)` parabola; explodes at `_t >= 1.0`; AoE = duck
+   -typed `take_damage` on current_scene CharacterBody3D children within
+   AOE_RADIUS of `_to` (no Area3D); flash = flat sphere MeshInstance3D
+   (scale 3.0/0.6/3.0, material_override); `_life = minf(_life, FLASH)` on
+   explode keeps the blob ~0.6 s before queue_free.
+ - Stale-UID hazard: MCP scene_save embeds script `uid://...` in the .tscn
+   before the editor registers the new .gd.uid file; the game then logs
+   "invalid UID ... using text path instead" (works via fallback, noisy).
+   Fix: filesystem_manage(op="scan") on the editor after writes, before the
+   next project_run; log is then clean.
+ - Verified live (2026-11-19, after _init->_setup sed, gate=0): fresh run +
+   temp runtime OmniLight (30/25 at 6 m fwd, never saved) to light dark FX;
+   2 ghouls teleported 9.0-9.5 m ahead (health=9999); cast slot 3 -> _mana
+   100->60, _cast_cd 1.033 same-eval (40 cost / 1.2 s cd); Firestorm node
+   had exactly 2 children (orb + flash, single _setup); both ghouls 9999->
+   9974 (-25 AoE x2); screenshots: orange orb at arc apex above both ghouls,
+   then flat orange ground-disc flash centered on impact point, both inside.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

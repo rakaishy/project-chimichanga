@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://be3awaq440j5l"]
+
+[ext_resource type="Script" uid="uid://bangavb7u0bfi" path="res://scripts/firestorm.gd" id="1_4rc7d"]
+
+[node name="Firestorm" type="Node3D" unique_id=1918027280]
+script = ExtResource("1_4rc7d")
