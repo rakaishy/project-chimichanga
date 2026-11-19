@@ -50,6 +50,12 @@ var _cd_bar: ProgressBar = null
 var _spell_label: Label = null
 var _vig := 0.0
 var _vig_rect: ColorRect = null
+var _lives := 5
+var _cp := Vector3(0.0, 0.0, 13.0)
+var _end_t := 0.0
+var _end_rect: ColorRect = null
+var _end_label: Label = null
+var _lives_label: Label = null
 
 func _process(delta: float) -> void:
 	# lazy fetch: an instanced scene's children may not exist at _init,
@@ -61,6 +67,9 @@ func _process(delta: float) -> void:
 		_cd_bar = get_node("Hud/CdBar")
 		_vig_rect = get_node("Hud/Vignette")
 		_spell_label = get_node("Hud/SpellLabel")
+		_end_rect = get_node("Hud/EndRect")
+		_end_label = get_node("Hud/EndLabel")
+		_lives_label = get_node("Hud/LivesLabel")
 		_pitch_node.position = Vector3(0.0, EYE, 0.0)
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -114,6 +123,15 @@ func _process(delta: float) -> void:
 		_vig = maxf(0.0, _vig - delta * 1.6)
 	if _vig_rect != null:
 		(_vig_rect.material as ShaderMaterial).set_shader_parameter("flash", _vig)
+	# end-of-run overlay fade (YOU DIED / GAME OVER), 2.5 s
+	if _end_t > 0.0:
+		_end_t = maxf(0.0, _end_t - delta)
+	if _end_rect != null:
+		_end_rect.color = Color(0.0, 0.0, 0.0, 0.78 * (_end_t / 2.5))
+	if _end_t <= 0.0 and _end_label != null:
+		_end_label.text = ""
+	if _lives_label != null:
+		_lives_label.text = "LIVES " + str(_lives)
 
 func _physics_process(delta: float) -> void:
 	_dash_cd = maxf(0.0, _dash_cd - delta)
@@ -164,6 +182,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
+	# checkpoint ladder: deepest room reached becomes the respawn point
+	if global_position.z < -22.0:
+		_cp = Vector3(0.0, 0.0, -23.8)
+	if global_position.z < -52.0:
+		_cp = Vector3(0.0, 0.0, -54.8)
+	if global_position.z < -80.0:
+		_cp = Vector3(0.0, 0.0, -85.8)
 	# fell out of the world: clamp under the floor
 	if global_position.y < -30.0:
 		global_position = Vector3(global_position.x, 0.5, global_position.z)
@@ -180,7 +205,17 @@ func take_damage(amount: float) -> void:
 	_hp -= amount
 	_vig = 1.0
 	if _hp <= 0.0:
-		_respawn()
+		_lives -= 1
+		if _lives > 0:
+			_show_end(1)
+			_respawn()
+		else:
+			# run reset: back to the crypt start; the checkpoint ladder is left
+			# alone because the player lands at z=13 and no rung fires
+			_lives = 5
+			_cp = Vector3(0.0, 0.0, 13.0)
+			_show_end(2)
+			_respawn()
 
 func _respawn() -> void:
 	_hp = HP_MAX
@@ -189,9 +224,20 @@ func _respawn() -> void:
 	_dash_cd = 0.0
 	_dash_dir = Vector3.ZERO
 	velocity = Vector3.ZERO
-	var sp: Variant = get_tree().current_scene.get_node("PlayerSpawn")
-	if sp != null:
-		# PlayerSpawn sits on the floor at y=0; the capsule center is 0.9 up
-		global_position = sp.global_position + Vector3(0.0, 1.2, 0.0)
+	global_position = _cp + Vector3(0.0, 1.2, 0.0)
 	_yaw = 0.0
 	_pitch_v = 0.0
+
+func _show_end(kind: int) -> void:
+	# YOU DIED respawn flash or GAME OVER run reset
+	if _lives_label != null:
+		_lives_label.text = "LIVES " + str(_lives)
+	if _end_label == null:
+		return
+	if kind == 1:
+		_end_label.text = "YOU DIED"
+		_end_label.modulate = Color(1.0, 0.25, 0.25, 1.0)
+	else:
+		_end_label.text = "GAME OVER"
+		_end_label.modulate = Color(0.65, 0.65, 0.65, 1.0)
+	_end_t = 2.5

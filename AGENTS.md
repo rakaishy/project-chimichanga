@@ -435,6 +435,44 @@ is not running, and use the headless gate below instead.
     grained dark-red leather + icy-blue glowing eyes; earlier dim-ambient shot
     showed both eye bars glowing at distance; fresh-run logs clean.
 
+### Godot 4.7 / gotchas (learned on 2026-11-19, M10 1/3: defeat state)
+
+ - M10 1/3 scope: lives 5, checkpoint respawn, `YOU DIED`/`GAME OVER`
+   overlays. player.gd: `_lives` 5, `_cp` (0,0,13), `_end_t` 2.5 s fade.
+   Checkpoint ladder in `_physics_process` (sequential ifs z<-22/-52/-80
+   → cp (0,0,-23.8/-54.8/-85.8), deepest rung wins; Entry Crypt spawn z=13).
+   `_respawn()` teleports to `_cp + (0,1.2,0)` — PlayerSpawn lookup deleted
+   (`_cp` init (0,0,13) = same spot; M5 silent-respawn path replaced).
+   take_damage: `_lives -= 1`; >0 → `_show_end(1)` + respawn; 0 → lives=5,
+   cp=13, `_show_end(2)` + `_respawn()` — respawn in the GAME OVER branch is
+   REQUIRED: standing at the death z the next ladder tick re-arms `_cp`
+   there, silently nullifying the run reset (caught by eval readback:
+   cp=(0,0,-85.8) right after the cp=13 write).
+ - Label font size: `font_size` is NOT a property (PROPERTY_NOT_ON_CLASS);
+   the override path is `theme_override_font_sizes/font_size`.
+ - Bottom-anchored Label gotcha: `anchor_bottom = 1.0` alone is not enough —
+   `anchor_top` must also be 1.0, else the rect stretches from y=-30 (off-
+   screen top) and top-aligned text renders invisible. Caught because
+   `LIVES 4` was missing from a 1152 px capture; fixed via node_set +
+   scene_save (tscn tail shows anchor_top = 1.0, preset 2).
+ - game_eval trap: multi-line code returns the LAST value ONLY with an
+   explicit `return`; a bare trailing expression gives `result:null`. Chained
+   `get_node(...)._member` fails to compile (analyzer types get_node as Node)
+   — keep the `var pl: Variant =` holder. Never guard a side effect with
+   `pl.take_damage(999.0) if false else 0`: GDScript conditionals evaluate
+   ONLY the selected branch, so the kill never ran (readback showed lives
+   unchanged, EndLabel ""). Correct: bare statement + `return 0`.
+ - editor_screenshot: `max_resolution` (0 = uncapped) — 640 preview
+   down-scales a 1152x648 window too far to read 16 pt HUD labels.
+ - Verified live (2026-11-19, gate=0): fresh run; teleport z=-90 + 12-frame
+   settle → `_cp` "(0,0,-85.8)" (ladder); kill → lives 4, EndLabel "YOU DIED",
+   pos (0,0.96,-85.8) (cp respawn, not death z); shot: red YOU DIED fading
+   over dark rect + "LIVES 4" bottom-left; `pl._lives = 1` → kill → lives
+   reset 5, cp "(0,0,13.0)", pos (0,0.96,13) (Crypt teleport), EndLabel
+   "GAME OVER"; shot: grey GAME OVER over the crypt + "LIVES 5". Overlay
+   HUD nodes (EndRect/EndLabel/LivesLabel) appended AFTER Vignette in
+   Player.tscn so they draw on top; loop_live true, no new log noise.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
