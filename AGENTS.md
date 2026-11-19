@@ -279,6 +279,24 @@ is not running, and use the headless gate below instead.
    steps are rejected (INVALID_PARAMS). Physical-key polling (F2/F3) can only
    be live-proved with real key presses — accept compile + manual proof.
 
+### Godot 4.7 / gotchas (learned on 2026-11-18, M8: chainlightning)
+
+ - Long single-shot file writes degenerate here: content payloads with many
+   similar short lines (comment runs) blow the output-token limit mid-call.
+   Fix: chunked write/edit (< ~20 lines per call, minimal comments) plus a
+   python scrub for runs already injected into files.
+  - `var best_s := 1.0e18` infers as INT in 4.7; comparing a float against
+    it aborts the LIVE game ("Trying to compare int (best_s) with float")
+    despite a passing gate. Annotate: `var best_s: float = 1.0e18`.
+ - `Node.get_child_count()`/`get_children().size()` vs engine's
+   `get_child_count` — use `get_children().size()` in game_eval (safe).
+ - Hitscan spells need no Area3D: chainlightning.gd (Node3D) does all work
+   in `_start()`, damages via duck-typed `take_damage`, draws MeshInstance3D
+   cylinder segments as CHILDREN (freed with the node on its LIFE timer).
+   Verified live: 3 ghouls hit for 10 each, bounce chains across 8 m
+   (out-of-range target correctly refused), mana 100→70, yellow segments
+   screenshot-confirmed.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
