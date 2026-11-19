@@ -560,6 +560,35 @@ is not running, and use the headless gate below instead.
  - Teleport floor-snap variance (harmless): teleport y=1.2 reads
    0.0009 (snap while standing) whereas `_respawn()` (cp+1.2, gravity
    next frame) settles at 0.96. Both fine; don't chase it.
+ - Mouse-look feel bug fixed (sky/floor slam on any flick, too-strong SENS):
+   old source was `Input.get_last_mouse_velocity()` — a SMOOTHED velocity HINT
+   (4.7.2 has velocity hints only, and NO `mouse_get_delta`: verified via
+   `strings -a /usr/bin/godot` + api get_class); captured edge-warp spikes made
+   md.y slam pitch to its ±1.45 rad clamp. Fix: `_input(eevent: InputEvent)`
+   accumulates `(eevent as InputEventMouseMotion).relative` (class member list
+   HAS `relative`, but a bare `eevent.relative` on the base type trips the
+   analyzer: "cannot infer type"), `_process` consumes `_md` behind a 150 px/frame
+   warp guard (`length_squared() >= 22500.0` -> skip) and clears it; SENS
+   0.0030 -> 0.0022. LIVE synthetic proof: `pl._input(InputEventMouseMotion.new())`
+   with relative (60,0) -> yaw exactly -0.132 (=60*0.0022), pitch untouched,
+   `_md` cleared after settle; relative (0,80) -> pitch moved NEGATIVE (down-look,
+   correct sign; the read also carried ~-0.04 rad of genuine user-mouse motion
+   during the settle, since real MOUSE_MOTION events flow to our loop too); the
+   huge injected (600,-400) left `_md` at (0,0) right after the call (guard
+   rejected it). 1152 game screenshot: horizon level, far from clamp.
+ - Debugger-break traps that FREEZE the MCP loop (both recovered via
+   project_manage(stop) + project_run): (a) game_eval referencing a nonexistent
+   static method on a singleton — `Input.warp_mouse_position` does NOT exist on
+   Input (name exists in binary, class unconfirmed) — the eval's parse error
+   BREAKS the running game, and every later eval reports NOT_READY/break;
+   (b) the once-"benign" `!is_inside_tree()` C++ print (setting
+   `e.global_position` before `add_child` in wave_director `_spawn_one`) NOW
+   counts as a debugger break at ~3.4 s into any launched run (MCP capture runs
+   with debugger active) — the loop was just never observed past spawn time
+   before. Committed fix: `add_child(e)` BEFORE setting `e.global_position`
+   (wave_director.gd, gated clean, print gone).
+ - Eval-probe rule (tightened): a COMPILE-failing game_eval is as dangerous as
+   a runtime member typo — probe only members verified via get_class/binary.
 
 ## Verification gates (use these after every change)
 

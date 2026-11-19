@@ -6,7 +6,7 @@ const SPRINT := 10.5
 const ACCEL := 70.0
 const JUMP_V := 6.2
 const GRAVITY := 24.0
-const SENS := 0.0030
+const SENS := 0.0022
 const FOV_BASE := 75.0
 const FOV_SPRINT := 82.0
 const DASH_DUR := 0.18
@@ -31,6 +31,7 @@ const HP_MAX := 100.0
 
 var _yaw := 0.0
 var _pitch_v := 0.0
+var _md := Vector2.ZERO
 var _bob := 0.0
 var _dash_t := 0.0
 var _dash_cd := 0.0
@@ -73,10 +74,13 @@ func _process(delta: float) -> void:
 		_pitch_node.position = Vector3(0.0, EYE, 0.0)
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	# mouse look: motion delta from the Input singleton (Godot 4.7 API)
-	var md := Input.get_last_mouse_velocity()
-	_yaw -= md.x * SENS
-	_pitch_v = clampf(_pitch_v - md.y * SENS, -1.45, 1.45)
+	# mouse look: accumulated per-frame MOUSE_MOTION event relative (the
+	# Input velocity hints are smoothed and spike on captured edge-warp, so
+	# pitch got slammed to its clamp on any quick flick). 150 px/frame guard.
+	if _md.length_squared() < 22500.0:
+		_yaw -= _md.x * SENS
+		_pitch_v = clampf(_pitch_v - _md.y * SENS, -1.45, 1.45)
+	_md = Vector2.ZERO
 	rotation.y = _yaw
 	_pitch_node.rotation.x = _pitch_v
 	# FOV punch while sprinting
@@ -251,3 +255,9 @@ func show_victory() -> void:
 	_end_label.text = "VICTORY"
 	_end_label.modulate = Color(1.0, 0.82, 0.3, 1.0)
 	_end_t = 2.5
+
+func _input(eevent: InputEvent) -> void:
+	if eevent is InputEventMouseMotion:
+		var rel: Vector2 = (eevent as InputEventMouseMotion).relative
+		if rel.length_squared() < 22500.0:
+			_md += rel

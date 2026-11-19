@@ -84,8 +84,11 @@ func _spawn_one() -> void:
 	if key == "cultist":
 		scene_res = preload("res://scenes/cultist.tscn")
 	var e = scene_res.instantiate()
-	e.global_position = Vector3(pt.global_position)
+	# in-tree first: setting global_position on a free node prints
+	# a C++ error (get_global_transform on !is_inside_tree), and the debugger
+	# treats that print as a break that freezes the MCP game loop.
 	get_tree().current_scene.add_child(e)
+	e.global_position = Vector3(pt.global_position)
 	_alive.append(e)
 
 
