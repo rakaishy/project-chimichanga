@@ -517,6 +517,50 @@ is not running, and use the headless gate below instead.
    two wall torches (rusty bases + gold flames) on the north wall, block-
    relief stone, flagstone floor, "LIVES 5" bottom-left; logs clean.
 
+### Godot 4.7 / gotchas (learned on 2026-11-19, M10 3/3: full-campaign verification)
+
+ - Full-campaign kill-clear, ONE fresh run: rounds of {kill-all eval +
+   settle_frames + director poll}. kill-all: iterate
+   `current_scene.get_children()`, skip `== Player`, `n is CharacterBody3D`
+   then duck-typed `e.take_damage(999.0)` via a Variant holder. Two chains
+   (240- then 360-frame settles): 17 + 39 = **56 kills = exactly the whole
+   enemy table** 4 rooms x [2,2,3,3,4]. Chain polls
+   `[[wave,state] x4] + [gate==null x4]`: WD1 hit [5,3] and freed
+   GateNorth at round 9; each next director activated on its `wait_gate`
+   drop-out; final poll at chain-2 round 16: `[[5,3],[5,3],[5,3],[5,3]]`
+   + `[true,true,true,true]` — `GateSanctNorth` (win gate) freed
+   automatically after wave 5, M10 added no campaign code.
+ - Negative control + legitimate walk: walk eval BEFORE the campaign
+   finished, `move_forward` pressed@f1/released@f110 + settle 130 stopped
+   at z=-111.22 (closed gate: half-thickness + capsule radius) -> the
+   gate physically guards the win area. After all gates freed: same
+   teleport (0,1.2,-104) + _yaw=0 + input_sequence walked to z=-116.72
+   THROUGH the gate line into the alcove, and
+   `WinTrigger._won == true` read back: the Area3D fired by WALK-IN
+   overlap, not by teleporting into the trigger.
+ - Overlay-vs-eval timing trap: EndLabel was read "" after the 130-frame
+   walk settle — the trigger fires ~frame 64 and the 2.5 s fade had
+   already lapsed by the time the read ran (text clears at `_end_t <= 0`).
+   `_won` + walk pos still prove the fire; to capture the VICTORY
+   overlay at the walk position, re-called `pl.show_victory()` directly
+   (trigger fire already proven this run) and screenshotted inside the
+   fresh 2.5 s window: 1152x648 stale=false shows gold VICTORY over the
+   fading rect in the torch-lit alcove, "LIVES 5" bottom-left.
+   Rule: read `EndLabel.text` + `_end_t` in the SAME eval as the action;
+   a long settle before reading races the fade away.
+ - Checkpoint-ladder rungs death-proven (same run): Armory tp z=-30 ->
+   `_cp` "(0,0,-23.8)", kill -> "YOU DIED", respawn (0,0.96,-23.8),
+   lives 5->4; Catacombs tp z=-62 -> `_cp` "(0,0,-54.8)", kill -> "YOU
+   DIED", respawn (0,0.96,-54.8), 4->3. During chain-2's ~96 s of
+   settling the player (respawned INSIDE Catacombs at cp) took
+   enemy hits to lives 0 -> GAME OVER reset lives=5/cp=(0,0,13) —
+   expected reset, and the director chain completed REGARDLESS:
+   wave-clear is independent of player survival (decoupling proven).
+   Log `recent_errors []` throughout.
+ - Teleport floor-snap variance (harmless): teleport y=1.2 reads
+   0.0009 (snap while standing) whereas `_respawn()` (cp+1.2, gravity
+   next frame) settles at 0.96. Both fine; don't chase it.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
