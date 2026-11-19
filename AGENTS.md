@@ -246,6 +246,39 @@ is not running, and use the headless gate below instead.
   OmniLight3D via game_eval (`light_energy ~30`, `omni_range ~25`): runtime-only,
   never saved to disk. At 2.0 energy/40 m range the wash is too dim; 30 reads.
 
+### Godot 4.7 / MCP gotchas (learned on 2026-11-18, M8: spell roster + Frostbolt)
+
+ - Code-side input ACTION registration is a dead end in 4.7: assigning an
+   `int` to `InputEventKey.key_code`/`physical_keycode` at runtime raises
+   "Invalid assignment of property or key 'key_code' ... on InputEventKey"
+   even when the param is annotated `: Key` — the gate passes but the LIVE
+   game breaks (loop freezes right after `_reg_one` runs). Drop runtime
+   `InputMap.add_action` for cycling; poll keys directly:
+   `Input.is_key_pressed(KEY_F2)` (+ a `_cyc_held` one-step-per-press latch).
+   `KEY_F2` enum compiles bare in script.
+ - `game_eval` calling a nonexistent member (`Engine.get_frames_done()`,
+   `SceneTree.physics_frames`) hits a debugger break in the LIVE game:
+   the loop stalls and every later call returns EVAL_GAME_NOT_READY. Probe
+   only with verified expressions (e.g. `pl.global_position.z`), and if a
+   break is reported, `project_manage(op=stop)` + relaunch.
+ - `execute` MCP chains ABORT at the first failing tool call even when the
+   JS guards check `r.error` — the plugin THROWS. Wrap every attempt in
+   try/catch (`async function ev(code){ try {...} catch(e){...} }`).
+ - Mana regen can MASK a successful cast: 22/s regen refills to MAX ~1.1 s
+   after a 24-cost cast, so a late mana read shows 100. Verify casts by
+   reading `_mana` + `_cast_cd` in the SAME eval right after the press, and
+   scan projectile nodes immediately (they despawn on hit within ~0.3 s).
+ - Enemy death REMOVES the node: to verify status effects (slow timers),
+   set `health = 9999` before the test cast, else the ghoul vanishes and
+   the slow fields are unobservable.
+ - Frostbolt hit path (verified live): Area3D at engine default layers
+   collides with CharacterBody3D via `get_overlapping_bodies()`; duck-typed
+   `take_damage` + `apply_slow` on overlap; ghoul chase speed = base 3.1 x
+   `_slow_f` 0.45 ≈ 1.4 m/s while `_slow_t` > 0, decays to normal after 2.5 s.
+ - `input_sequence` steps REQUIRE a registered `action` string; raw `key_code`
+   steps are rejected (INVALID_PARAMS). Physical-key polling (F2/F3) can only
+   be live-proved with real key presses — accept compile + manual proof.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

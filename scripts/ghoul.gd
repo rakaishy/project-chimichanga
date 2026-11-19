@@ -17,10 +17,15 @@ var health := HEALTH
 var _lunge_cd := 0.0
 var _lunge_t := 0.0
 var _touch_cd := 0.0
+var _slow_t := 0.0
+var _slow_f := 1.0
 
 func _physics_process(delta: float) -> void:
 	_lunge_cd = maxf(0.0, _lunge_cd - delta)
 	_touch_cd = maxf(0.0, _touch_cd - delta)
+	_slow_t -= delta
+	if _slow_t <= 0.0:
+		_slow_f = 1.0
 	if health <= 0.0:
 		# death sink, like the target dummy
 		queue_free()
@@ -43,6 +48,8 @@ func _physics_process(delta: float) -> void:
 	if _lunge_t > 0.0:
 		_lunge_t -= delta
 		spd = LUNGE_SPEED
+	# frost slow multiplier
+	spd = spd * _slow_f
 	velocity.x = move_toward(velocity.x, -transform.basis.z.x * spd, spd * 3.2 * delta)
 	velocity.z = move_toward(velocity.z, -transform.basis.z.z * spd, spd * 3.2 * delta)
 	# gravity keeps the capsule on the floor
@@ -64,3 +71,11 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		# die: sink and despawn via the death sink
 		queue_free()
+
+func apply_slow(f: float, secs: float) -> void:
+	# re-slow: keep the stronger factor and the longer timer
+	if _slow_t <= 0.0:
+		_slow_f = f
+	else:
+		_slow_f = minf(_slow_f, f)
+	_slow_t = maxf(_slow_t, secs)

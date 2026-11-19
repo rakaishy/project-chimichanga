@@ -15,10 +15,15 @@ var health := HEALTH
 var _cast_cd := 1.2
 var _strafe := 1.0
 var _strafe_timer := 0.0
+var _slow_t := 0.0
+var _slow_f := 1.0
 
 func _physics_process(delta: float) -> void:
 	_cast_cd = maxf(0.0, _cast_cd - delta)
 	_strafe_timer -= delta
+	_slow_t -= delta
+	if _slow_t <= 0.0:
+		_slow_f = 1.0
 	if _strafe_timer <= 0.0:
 		_strafe_timer = 2.6
 		_strafe = -_strafe
@@ -41,6 +46,7 @@ func _physics_process(delta: float) -> void:
 		wish = -to.normalized() * SPEED
 	else:
 		wish = to.cross(Vector3.UP).normalized() * SPEED * _strafe
+	wish = wish * _slow_f
 	velocity.x = move_toward(velocity.x, wish.x, SPEED * 3.2 * delta)
 	velocity.z = move_toward(velocity.z, wish.z, SPEED * 3.2 * delta)
 	if is_on_floor():
@@ -63,3 +69,11 @@ func take_damage(amount: float) -> void:
 	health -= amount
 	if health <= 0.0:
 		queue_free()
+
+func apply_slow(f: float, secs: float) -> void:
+	# re-slow: keep the stronger factor and the longer timer
+	if _slow_t <= 0.0:
+		_slow_f = f
+	else:
+		_slow_f = minf(_slow_f, f)
+	_slow_t = maxf(_slow_t, secs)

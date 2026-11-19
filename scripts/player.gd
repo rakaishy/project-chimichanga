@@ -14,11 +14,14 @@ const DASH_CD := 0.9
 const DASH_DIST := 3.2
 const EYE := 1.62
 
-# spell slot 1: Ember Dart (mana cost arrives with the HUD milestone)
-const CAST_CD := 0.45
-const DART_SCENE := "res://scenes/ember_dart.tscn"
+# spell slots: cycle with the mouse wheel; cost/cd/label/scene per slot
+const SPELLS := [
+	{"cost": 18.0, "cd": 0.45, "label": "EMBER DART",
+		"scene": "res://scenes/ember_dart.tscn"},
+	{"cost": 24.0, "cd": 0.6, "label": "FROSTBOLT",
+		"scene": "res://scenes/frostbolt.tscn"},
+]
 const MANA_MAX := 100.0
-const MANA_COST := 18.0
 const MANA_REGEN := 22.0
 const HP_MAX := 100.0
 
@@ -30,12 +33,17 @@ var _dash_cd := 0.0
 var _dash_dir := Vector3.ZERO
 var _pitch_node: Node3D = null
 var _camera: Camera3D = null
-var _dart_scene: PackedScene = null
+var _spell_scenes := {}
+var _spell_i := 0
+var _cyc_held := false
+var _f2_now := false
+var _f3_now := false
 var _cast_cd := 0.0
 var _mana := MANA_MAX
 var _hp := HP_MAX
 var _mana_bar: ProgressBar = null
 var _cd_bar: ProgressBar = null
+var _spell_label: Label = null
 var _vig := 0.0
 var _vig_rect: ColorRect = null
 
@@ -48,6 +56,7 @@ func _process(delta: float) -> void:
 		_mana_bar = get_node("Hud/ManaBar")
 		_cd_bar = get_node("Hud/CdBar")
 		_vig_rect = get_node("Hud/Vignette")
+		_spell_label = get_node("Hud/SpellLabel")
 		_pitch_node.position = Vector3(0.0, EYE, 0.0)
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -77,7 +86,25 @@ func _process(delta: float) -> void:
 	if _mana_bar != null:
 		_mana_bar.ratio = _mana / MANA_MAX
 	if _cd_bar != null:
-		_cd_bar.ratio = 1.0 - _cast_cd / CAST_CD
+		_cd_bar.ratio = 1.0 - _cast_cd / SPELLS[_spell_i]["cd"]
+	if _spell_label != null:
+		_spell_label.text = SPELLS[_spell_i]["label"]
+	# F2/F3 spell cycling: direct key polling (code-side key binding is refused
+	# at runtime in 4.7, so no actions exist); one step per press via latch
+	_f2_now = Input.is_key_pressed(KEY_F2)
+	_f3_now = Input.is_key_pressed(KEY_F3)
+	if not _cyc_held and (_f2_now or _f3_now):
+		_cyc_held = true
+		if _f2_now:
+			_spell_i += 1
+			if _spell_i >= SPELLS.size():
+				_spell_i = 0
+		else:
+			_spell_i -= 1
+			if _spell_i < 0:
+				_spell_i = SPELLS.size() - 1
+	elif _cyc_held and not (_f2_now or _f3_now):
+		_cyc_held = false
 	# damage vignette: decay heat, push it to the shader uniform
 	if _vig > 0.0:
 		_vig = maxf(0.0, _vig - delta * 1.6)
@@ -90,10 +117,10 @@ func _physics_process(delta: float) -> void:
 	# mana regenerates when the cast cooldown is up
 	if _cast_cd <= 0.0:
 		_mana = minf(MANA_MAX, _mana + MANA_REGEN * delta)
-	if _cast_cd <= 0.0 and Input.is_action_just_pressed("cast") and _mana >= MANA_COST:
-		_cast_cd = CAST_CD
-		_mana -= MANA_COST
-		_spawn_dart()
+	if _cast_cd <= 0.0 and Input.is_action_just_pressed("cast") and _mana >= SPELLS[_spell_i]["cost"]:
+		_cast_cd = SPELLS[_spell_i]["cd"]
+		_mana -= SPELLS[_spell_i]["cost"]
+		_spawn_spell(str(SPELLS[_spell_i]["scene"]))
 	# local input vector: -Z is forward
 	var dir := Vector3(
 		(Input.get_action_strength("move_right") - Input.get_action_strength("move_left")),
@@ -137,10 +164,11 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -30.0:
 		global_position = Vector3(global_position.x, 0.5, global_position.z)
 
-func _spawn_dart() -> void:
-	if _dart_scene == null:
-		_dart_scene = load(DART_SCENE)
-	var dart := _dart_scene.instantiate()
+func _spawn_spell(sp_path: String) -> void:
+	if not _spell_scenes.has(sp_path):
+		_spell_scenes[sp_path] = load(sp_path)
+	var sscene: PackedScene = _spell_scenes[sp_path]
+	var dart := sscene.instantiate()
 	get_tree().current_scene.add_child(dart)
 	var cam := _camera.global_transform
 	dart.global_transform = Transform3D(cam.basis, cam.origin - cam.basis.z * 0.6)
