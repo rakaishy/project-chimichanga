@@ -339,6 +339,40 @@ is not running, and use the headless gate below instead.
    9974 (-25 AoE x2); screenshots: orange orb at arc apex above both ghouls,
    then flat orange ground-disc flash centered on impact point, both inside.
 
+### Godot 4.7 / gotchas (learned on 2026-11-19, M9 1/3: reskin-in-place PBR swap)
+
+  - M9 scope (user-approved): RESKIN IN PLACE — room layout, collision, spawn
+    logic untouched; only the 3 greybox materials got CC0 PBR textures.
+    Pack: Poly Haven (CC0) 2k jpg sets in `assets/textures/` (see CREDITS.md):
+    `stone_block_wall` (Fortress & Castle Walls, 2.1 m physical coverage ->
+    walls + pillars), `large_grey_tiles` (Flagstones, 3 m -> floor). Triplanar
+    `uv1_scale` = 1/coverage: wall 0.48, floor 0.33, pillar 0.5.
+  - 4.7.2 VERSIONS the UV property names: `uv1_triplanar`, `uv1_world_triplanar`
+    (world-space: separate BoxMesh segments of one wall tile seamlessly),
+    `uv1_scale`, `uv1_offset`. The bare `uv_triplanar` / `uv_scale` names do NOT
+    exist on this build.
+  - Invalid property names in a `.tres` are SILENTLY IGNORED by the resource
+    parser: no log line, gate passes, texture loads but tiling does not. Caught
+    only by runtime reflection over `get_property_list()`.
+  - game_eval reflection hazard (again): direct access to a nonexistent member
+    (`m.uv_triplanar`) BREAKS THE LIVE GAME at a debugger break; subsequent
+    calls return INTERNAL_ERROR/paused. Recovery = project_manage(stop) +
+    project_run relaunch. Probe materials strings-only:
+    `for p in m.get_property_list(): hits.append(String(p.name))` then
+    membership-check wanted names against `hits`.
+  - api_manage(get_class) returns EMPTY properties for materials — useless for
+    discovering property names; grep the live game's get_property_list() instead.
+  - Texture `.import`s (uid-bearing) are committed; `.tres` ext_resources
+    reference texture uids parsed from the generated `.import` files. Editor
+    stop + filesystem_manage(scan) after texture drops registers them.
+  - Verified live (2026-11-19): first attempt used invalid `uv_triplanar`/
+    `uv_scale` keys — screenshot showed textures but NOT seamless tiling, and
+    logs had zero warnings (the silent-drop gotcha); reflection then revealed
+    the real `uv1_*` names; sed-patched the 3 `.tres` (uids preserved); fresh
+    run: reflection returned ["true", ["uv1_triplanar","uv1_world_triplanar",
+    "normal_texture","roughness_texture"]], screenshot showed seamless flagstone
+    floor, block-relief walls (normal map), darker columns; logs clean.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
