@@ -372,6 +372,32 @@ is not running, and use the headless gate below instead.
     run: reflection returned ["true", ["uv1_triplanar","uv1_world_triplanar",
     "normal_texture","roughness_texture"]], screenshot showed seamless flagstone
     floor, block-relief walls (normal map), darker columns; logs clean.
+  - M9 2/3: iron_gate.tres reskinned with `rusty_metal_02` (Poly Haven, 1 m
+    coverage, uv1_scale 1.0, metallic 0.35, dark tint) — shared by gates AND
+    torch bases. New `scenes/torch.tscn` (base = CylinderMesh from
+    `assets/meshes/torch_base.tres`, flame box = `torch_flame.tres`, OmniLight
+    2.4/9.0) with `scripts/torch_flicker.gd` attached to the SCENE ROOT (every
+    instance runs its own flicker — no per-instance attach needed).
+  - MCP node-path gotcha: once an existing scene is the edited one, node tool
+    paths need the scene-root prefix: parent_path "/Main/Torches", NOT "/Torches"
+    (NODE_NOT_FOUND). A freshly scene_manage-created scene's root takes parent
+    path "". node_set_property value shapes: Vector3 -> {x,y,z} object, Color
+    -> {r,g,b,a}, resources -> "res://..." string.
+  - batch_execute takes RAW plugin command names ('create_node'), not MCP tool
+    names ('node_create') — calling the MCP tools directly in a loop is simpler.
+  - torch_flicker.gd (lazy _setup in _process): binds OmniLight3D child + Mesh
+    named "flame", captures authored light_energy as base, lerps energy target
+    toward randf_range(0.7,1.25) at per-instance speed randf_range(4,8); flame
+    scale.y wobble. 22 instances + 8 existing entry torches (script_attach on
+    the 8 pre-existing inline roots; Editable Children not needed for root
+    attach).
+  - Verified live (2026-11-19): Torches container 8 -> 30 children; Torch0
+    light_energy 2.3086->2.2960 across 30 physics frames (flicker alive);
+    TArm0/TSan15 instance lights 2.31/2.22 (independent phases, base 2.4);
+    screenshots (player teleports, runtime-only): entry crypt dark with warm
+    flicker pools, armory/catacombs/sanctum each torch-lit flagstones, gate
+    close-ups show rusty plate on Armory gate + Sanctum win-gate; logs only
+    pre-existing wave_director :87 noise.
 
 ## Verification gates (use these after every change)
 

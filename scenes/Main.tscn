@@ -4,9 +4,11 @@
 [ext_resource type="Material" uid="uid://dlmb2cu6fsev7" path="res://materials/stone_wall.tres" id="2_c01mt"]
 [ext_resource type="Material" uid="uid://btt1f4lhoyab" path="res://materials/pillar_stone.tres" id="3_nxtc6"]
 [ext_resource type="Material" uid="uid://dma3xlebrwiq" path="res://materials/iron_gate.tres" id="4_jlsqs"]
+[ext_resource type="Script" uid="uid://8x8s8kwo21vd" path="res://scripts/torch_flicker.gd" id="4_lhr70"]
 [ext_resource type="Material" uid="uid://dv4j4pueaxcgu" path="res://materials/flame.tres" id="5_q8u5g"]
 [ext_resource type="PackedScene" uid="uid://dpsxy76h6de8l" path="res://scenes/Player.tscn" id="6_c01mt"]
 [ext_resource type="PackedScene" uid="uid://b0rmmeoxfbhjk" path="res://scenes/target_dummy.tscn" id="7_nxtc6"]
+[ext_resource type="PackedScene" uid="uid://cufrptosace8a" path="res://scenes/torch.tscn" id="7_wp0k4"]
 [ext_resource type="Script" uid="uid://2w1ibgh026cy" path="res://scripts/wave_director.gd" id="8_jlsqs"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_lhr70"]
@@ -765,6 +767,7 @@ mesh = SubResource("BoxMesh_in2eo")
 
 [node name="Torch0" type="Node3D" parent="Torches" unique_id=853060374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -10)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch0" unique_id=873660136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -784,6 +787,7 @@ omni_range = 9.0
 
 [node name="Torch1" type="Node3D" parent="Torches" unique_id=376691644]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, 0)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch1" unique_id=3722508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -803,6 +807,7 @@ omni_range = 9.0
 
 [node name="Torch2" type="Node3D" parent="Torches" unique_id=11829742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, 10)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch2" unique_id=617538859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -822,6 +827,7 @@ omni_range = 9.0
 
 [node name="Torch3" type="Node3D" parent="Torches" unique_id=1071698888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -10)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch3" unique_id=274495669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -841,6 +847,7 @@ omni_range = 9.0
 
 [node name="Torch4" type="Node3D" parent="Torches" unique_id=1804626099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, 0)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch4" unique_id=1468733923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -860,6 +867,7 @@ omni_range = 9.0
 
 [node name="Torch5" type="Node3D" parent="Torches" unique_id=1298595655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, 10)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch5" unique_id=964353619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -879,6 +887,7 @@ omni_range = 9.0
 
 [node name="Torch6" type="Node3D" parent="Torches" unique_id=1101191823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 3.4, -19.3)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch6" unique_id=1780249695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -898,6 +907,7 @@ omni_range = 9.0
 
 [node name="Torch7" type="Node3D" parent="Torches" unique_id=614897804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 3.4, -19.3)
+script = ExtResource("4_lhr70")
 
 [node name="base" type="MeshInstance3D" parent="Torches/Torch7" unique_id=1250834125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -914,6 +924,72 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 light_color = Color(1, 0.55, 0.25, 1)
 light_energy = 2.4
 omni_range = 9.0
+
+[node name="TArm0" parent="Torches" unique_id=1289029543 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -24.6)
+
+[node name="TArm1" parent="Torches" unique_id=275172204 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -24.6)
+
+[node name="TArm2" parent="Torches" unique_id=712713037 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -34.6)
+
+[node name="TArm3" parent="Torches" unique_id=1285950383 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -34.6)
+
+[node name="TArm4" parent="Torches" unique_id=95488420 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -44.6)
+
+[node name="TArm5" parent="Torches" unique_id=672882692 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -44.6)
+
+[node name="TCat6" parent="Torches" unique_id=1914450478 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -55.2)
+
+[node name="TCat7" parent="Torches" unique_id=1379419159 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -55.2)
+
+[node name="TCat8" parent="Torches" unique_id=887433249 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -65.2)
+
+[node name="TCat9" parent="Torches" unique_id=1263598717 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -65.2)
+
+[node name="TCat10" parent="Torches" unique_id=628838510 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -75.2)
+
+[node name="TCat11" parent="Torches" unique_id=1976052749 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -75.2)
+
+[node name="TSan12" parent="Torches" unique_id=1958408519 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -88.1)
+
+[node name="TSan13" parent="Torches" unique_id=283233447 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -88.1)
+
+[node name="TSan14" parent="Torches" unique_id=1160365481 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -98.1)
+
+[node name="TSan15" parent="Torches" unique_id=1608464819 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -98.1)
+
+[node name="TSan16" parent="Torches" unique_id=1942078660 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 3.4, -108.1)
+
+[node name="TSan17" parent="Torches" unique_id=1372648905 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, 3.4, -108.1)
+
+[node name="TCor18" parent="Torches" unique_id=1883079067 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 3.4, -49.9)
+
+[node name="TCor19" parent="Torches" unique_id=818963372 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 3.4, -49.9)
+
+[node name="TCor20" parent="Torches" unique_id=747838033 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 3.4, -80.5)
+
+[node name="TCor21" parent="Torches" unique_id=2043411395 instance=ExtResource("7_wp0k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 3.4, -80.5)
 
 [node name="Gates" type="Node3D" parent="." unique_id=104641575]
 

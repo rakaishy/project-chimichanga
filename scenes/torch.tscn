@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cufrptosace8a"]
+
+[ext_resource type="Script" uid="uid://8x8s8kwo21vd" path="res://scripts/torch_flicker.gd" id="1_ndh0a"]
+[ext_resource type="Material" uid="uid://dma3xlebrwiq" path="res://materials/iron_gate.tres" id="2_ktql7"]
+[ext_resource type="CylinderMesh" path="res://assets/meshes/torch_base.tres" id="3_gybtl"]
+[ext_resource type="Material" uid="uid://dv4j4pueaxcgu" path="res://materials/flame.tres" id="4_21l5o"]
+[ext_resource type="BoxMesh" path="res://assets/meshes/torch_flame.tres" id="5_wjrvc"]
+
+[node name="torch" type="Node3D" unique_id=1289029543]
+script = ExtResource("1_ndh0a")
+
+[node name="base" type="MeshInstance3D" parent="." unique_id=1441547243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+material_override = ExtResource("2_ktql7")
+mesh = ExtResource("3_gybtl")
+
+[node name="flame" type="MeshInstance3D" parent="." unique_id=152162866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = ExtResource("4_21l5o")
+mesh = ExtResource("5_wjrvc")
+
+[node name="light" type="OmniLight3D" parent="." unique_id=1593609601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+light_color = Color(1, 0.55, 0.25, 1)
+light_energy = 2.4
+omni_range = 9.0
