@@ -473,6 +473,50 @@ is not running, and use the headless gate below instead.
    HUD nodes (EndRect/EndLabel/LivesLabel) appended AFTER Vignette in
    Player.tscn so they draw on top; loop_live true, no new log noise.
 
+### Godot 4.7 / gotchas (learned on 2026-11-19, M10 2/3: victory state)
+
+ - M10 2/3 scope: victory alcove beyond the Sanctum win gate + Area3D
+   win trigger + gold VICTORY overlay. `Alcove` Node3D container in Main.
+   tscn: StaticBody3D Floor (0,-0.25,-116.6, 11.2x0.5x9.0)/WallN (0,3.5,
+   -120.8)/WallE+WallW (±5.3,3.5,-116.4)/Ceiling, BoxShape3D+BoxMesh
+   inline sub-resources, `material_override` stone_floor/stone_wall .tres
+   (M9 PBR). Interior x ±5.0, z -120.5..-112.1; gate opening x
+   ±2.2 height 5.2 walkable; WinTrigger Area3D (0,1.6,-116.5) BoxShape3D
+   9.8x3.2x8.2 covers the whole interior so walking through the freed
+   gate lands in it (WaveDirector4 `open_gate="Gates/GateSanctNorth"`
+   queue_frees the gate after wave 5 — victory needs no teleport).
+   `scripts/win_trigger.gd`: `_physics_process` polls `get_overlapping_
+   bodies()` (Area3D<->CharacterBody3D pattern proven by frostbolt),
+   matches `b.get_name()=="Player"`, `_won` flag fires `show_victory()`
+   once. Torches TAlc1/TAlc2 = torch.tscn instances at (±3.2, 3.4,
+   -120.2); y=3.4 is the wall-mount convention (TArm0).
+ - UndoRedo rollback bit AGAIN, at script level: the `script_patch`
+   adding `show_victory()` landed ok but was silently rolled back on
+   DISK by the many undoable node_create/resource_manage calls that
+   followed in the same increment (file tail ended at `_show_end`,
+   grep no hit). Live game then hit `pl.show_victory()` -> "Invalid
+   call. Nonexistent function 'show_victory'" debugger break, loop
+   dead, screenshot INTERNAL_ERROR. Recovery: stop, re-patch via MCP,
+   verify `script_manage(read).content` tail AND `tail | cat -A` on
+   disk before committing. Rule: after any patch, re-verify the file
+   on disk at the end of the increment, not just right after patch.
+ - `game_manage op="next_frame"` now rejects bare calls: "INVALID_
+   PARAMS: next_frame requires a suspended game — call suspend first"
+   (older notes said it takes no params). When the loop is live, no
+   settle is needed at all: time advances naturally between MCP calls
+   (`_end_t` read 2.5 -> 2.366 proved frames ticking). Avoid `input_
+   sequence` settle when the loop is fine — a 30 s INTERNAL_ERROR
+   timeout can mask that the loop already died; re-read debug_status
+   rather than trusting a timed-out command.
+ - Verified live (2026-11-19, gate_win=0 gate_player=0): fresh run;
+   teleport (0,1.2,-116.5) into WinTrigger -> readback ["VICTORY",
+   2.366, true, "LIVES 5", "(0.0, 0.9, -116.5)"]: WinTrigger._won==
+   true (Area3D overlap fired on first physics frame), EndLabel "VICTORY",
+   player capsule settled on alcove floor; 1152x648 stale=false
+   screenshot reviewed: large GOLD "VICTORY" over the fading dark rect,
+   two wall torches (rusty bases + gold flames) on the north wall, block-
+   relief stone, flagstone floor, "LIVES 5" bottom-left; logs clean.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

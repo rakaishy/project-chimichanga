@@ -241,3 +241,13 @@ func _show_end(kind: int) -> void:
 		_end_label.text = "GAME OVER"
 		_end_label.modulate = Color(0.65, 0.65, 0.65, 1.0)
 	_end_t = 2.5
+
+func show_victory() -> void:
+	# campaign cleared and the alcove reached: gold VICTORY flash
+	if _lives_label != null:
+		_lives_label.text = "LIVES " + str(_lives)
+	if _end_label == null:
+		return
+	_end_label.text = "VICTORY"
+	_end_label.modulate = Color(1.0, 0.82, 0.3, 1.0)
+	_end_t = 2.5
