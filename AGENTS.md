@@ -236,6 +236,15 @@ is not running, and use the headless gate below instead.
   `project_run` is transient — retry the eval chain. Errors flagged
   `recent_errors_may_predate_run=true` can be stale noise: check file:line before
   chasing them (a reported `player.gd _init` line was a fixed pre-M2 crash).
+- Light3D props were renamed for physically-based lighting: `li.energy = x` fails
+  at runtime ("Invalid assignment of property or key 'energy'"); use
+  `li.light_energy = x` (also `light_intensity_lumens`/`light_intensity_lux`,
+  `light_color`). Discover actual names via `li.get_property_list()` in game_eval.
+  `Object.set_property` does NOT exist on instances at runtime (editor-only).
+- Far rooms (z < ~−80) sit past the entry DirectionalLight3D's shadow reach and
+  render near-black greybox. To viewport-verify, add a temporary
+  OmniLight3D via game_eval (`light_energy ~30`, `omni_range ~25`): runtime-only,
+  never saved to disk. At 2.0 energy/40 m range the wash is too dim; 30 reads.
 
 ## Verification gates (use these after every change)
 
