@@ -233,6 +233,18 @@ size = Vector3(4.4, 5.2, 0.35)
 [sub_resource type="BoxMesh" id="BoxMesh_q8u5g"]
 size = Vector3(4.4, 5.2, 0.35)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_dg70y"]
+size = Vector3(5.6, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pnhog"]
+size = Vector3(5.6, 5.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2c4at"]
+size = Vector3(4.4, 5.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g6wdg"]
+size = Vector3(4.4, 5.2, 0.35)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_nxtc6"]
 size = Vector3(1.6, 6, 1.6)
 
@@ -316,6 +328,102 @@ size = Vector3(4.4, 1.8, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_v0vrg"]
 size = Vector3(4.4, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hq6as"]
+size = Vector3(5.6, 0.5, 6.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kxyth"]
+size = Vector3(5.6, 0.5, 6.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cobve"]
+size = Vector3(0.6, 7, 6.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cmqll"]
+size = Vector3(0.6, 7, 6.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8cp6k"]
+size = Vector3(0.6, 7, 6.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8b871"]
+size = Vector3(0.6, 7, 6.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pdwbg"]
+size = Vector3(5.6, 0.5, 6.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5grtr"]
+size = Vector3(5.6, 0.5, 6.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vua0o"]
+size = Vector3(25.2, 0.5, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t70y2"]
+size = Vector3(25.2, 0.5, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8gny2"]
+size = Vector3(25.2, 0.5, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s3wmy"]
+size = Vector3(25.2, 0.5, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gdcyb"]
+size = Vector3(0.6, 7, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oa6sj"]
+size = Vector3(0.6, 7, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0f1tp"]
+size = Vector3(0.6, 7, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0qimb"]
+size = Vector3(0.6, 7, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_in2eo"]
+size = Vector3(9.5, 7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dyyw8"]
+size = Vector3(9.5, 7, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gjpm3"]
+size = Vector3(9.5, 7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_knagv"]
+size = Vector3(9.5, 7, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_siyqs"]
+size = Vector3(5.6, 1.8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pb578"]
+size = Vector3(5.6, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vshs7"]
+size = Vector3(10.1, 7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ki8c"]
+size = Vector3(10.1, 7, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0owt5"]
+size = Vector3(10.1, 7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o1tg2"]
+size = Vector3(10.1, 7, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hyu0y"]
+size = Vector3(4.4, 1.8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lfilp"]
+size = Vector3(4.4, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nu61c"]
+size = Vector3(1.5, 7, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e2bht"]
+size = Vector3(1.5, 7, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a3hxr"]
+size = Vector3(1.5, 7, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gcaob"]
+size = Vector3(1.5, 7, 1.5)
 
 [node name="Main" type="Node3D" unique_id=1473493985]
 
@@ -719,6 +827,26 @@ shape = SubResource("BoxShape3D_jlsqs")
 material_override = ExtResource("4_jlsqs")
 mesh = SubResource("BoxMesh_q8u5g")
 
+[node name="GateCatSouth" type="StaticBody3D" parent="Gates" unique_id=816459373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -53.2)
+
+[node name="col" type="CollisionShape3D" parent="Gates/GateCatSouth" unique_id=1826836406]
+shape = SubResource("BoxShape3D_dg70y")
+
+[node name="mesh" type="MeshInstance3D" parent="Gates/GateCatSouth" unique_id=1692180067]
+material_override = ExtResource("4_jlsqs")
+mesh = SubResource("BoxMesh_pnhog")
+
+[node name="GateCatNorth" type="StaticBody3D" parent="Gates" unique_id=1923835931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -76.9)
+
+[node name="col" type="CollisionShape3D" parent="Gates/GateCatNorth" unique_id=1495564134]
+shape = SubResource("BoxShape3D_2c4at")
+
+[node name="mesh" type="MeshInstance3D" parent="Gates/GateCatNorth" unique_id=923163797]
+material_override = ExtResource("4_jlsqs")
+mesh = SubResource("BoxMesh_g6wdg")
+
 [node name="SpawnPoints" type="Node3D" parent="." unique_id=975762781]
 
 [node name="Spawn0" type="Node3D" parent="SpawnPoints" unique_id=2041366319]
@@ -915,3 +1043,191 @@ spawn_group = "SpawnPoints2"
 wait_gate = "Gates/GateNorth"
 open_south = "Gates/GateEnd"
 open_gate = "Gates/GateArmNorth"
+
+[node name="Corridor2" type="Node3D" parent="." unique_id=1726972641]
+
+[node name="Corridor2Floor" type="StaticBody3D" parent="Corridor2" unique_id=1460065153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -49.9)
+
+[node name="col" type="CollisionShape3D" parent="Corridor2/Corridor2Floor" unique_id=702009694]
+shape = SubResource("BoxShape3D_hq6as")
+
+[node name="mesh" type="MeshInstance3D" parent="Corridor2/Corridor2Floor" unique_id=853946850]
+material_override = ExtResource("1_vcsgt")
+mesh = SubResource("BoxMesh_kxyth")
+
+[node name="Corridor2WallE" type="StaticBody3D" parent="Corridor2" unique_id=1252775482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.5, -49.9)
+
+[node name="col" type="CollisionShape3D" parent="Corridor2/Corridor2WallE" unique_id=1817743130]
+shape = SubResource("BoxShape3D_cobve")
+
+[node name="mesh" type="MeshInstance3D" parent="Corridor2/Corridor2WallE" unique_id=1159987340]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_cmqll")
+
+[node name="Corridor2WallW" type="StaticBody3D" parent="Corridor2" unique_id=2090696235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3.5, -49.9)
+
+[node name="col" type="CollisionShape3D" parent="Corridor2/Corridor2WallW" unique_id=45461220]
+shape = SubResource("BoxShape3D_8cp6k")
+
+[node name="mesh" type="MeshInstance3D" parent="Corridor2/Corridor2WallW" unique_id=1170913173]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_8b871")
+
+[node name="Corridor2Ceiling" type="StaticBody3D" parent="Corridor2" unique_id=641664265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, -49.9)
+
+[node name="col" type="CollisionShape3D" parent="Corridor2/Corridor2Ceiling" unique_id=205254982]
+shape = SubResource("BoxShape3D_pdwbg")
+
+[node name="mesh" type="MeshInstance3D" parent="Corridor2/Corridor2Ceiling" unique_id=1034229662]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_5grtr")
+
+[node name="Catacombs" type="Node3D" parent="." unique_id=1923254412]
+
+[node name="CatacombsFloor" type="StaticBody3D" parent="Catacombs" unique_id=1795009575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -65.2)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatacombsFloor" unique_id=818837480]
+shape = SubResource("BoxShape3D_vua0o")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatacombsFloor" unique_id=89875406]
+material_override = ExtResource("1_vcsgt")
+mesh = SubResource("BoxMesh_t70y2")
+
+[node name="CatacombsCeiling" type="StaticBody3D" parent="Catacombs" unique_id=1298702750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, -65.2)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatacombsCeiling" unique_id=1351020526]
+shape = SubResource("BoxShape3D_8gny2")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatacombsCeiling" unique_id=548687602]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_s3wmy")
+
+[node name="CatWallE" type="StaticBody3D" parent="Catacombs" unique_id=1770020992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 3.5, -65.2)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallE" unique_id=1200187746]
+shape = SubResource("BoxShape3D_gdcyb")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallE" unique_id=1804901808]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_oa6sj")
+
+[node name="CatWallW" type="StaticBody3D" parent="Catacombs" unique_id=2119020500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 3.5, -65.2)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallW" unique_id=973766054]
+shape = SubResource("BoxShape3D_0f1tp")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallW" unique_id=668474426]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_0qimb")
+
+[node name="CatWallSL" type="StaticBody3D" parent="Catacombs" unique_id=1238102427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.55, 3.5, -53.5)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallSL" unique_id=1935658626]
+shape = SubResource("BoxShape3D_in2eo")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallSL" unique_id=1448143450]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_dyyw8")
+
+[node name="CatWallSR" type="StaticBody3D" parent="Catacombs" unique_id=1629294689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.55, 3.5, -53.5)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallSR" unique_id=2040875859]
+shape = SubResource("BoxShape3D_gjpm3")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallSR" unique_id=185709600]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_knagv")
+
+[node name="CatWallLintelS" type="StaticBody3D" parent="Catacombs" unique_id=1293382961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -53.5)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallLintelS" unique_id=560049500]
+shape = SubResource("BoxShape3D_siyqs")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallLintelS" unique_id=1432840758]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_pb578")
+
+[node name="CatWallNL" type="StaticBody3D" parent="Catacombs" unique_id=1432347890]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25, 3.5, -76.9)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallNL" unique_id=174764499]
+shape = SubResource("BoxShape3D_vshs7")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallNL" unique_id=1334843400]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_2ki8c")
+
+[node name="CatWallNR" type="StaticBody3D" parent="Catacombs" unique_id=298931804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 3.5, -76.9)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallNR" unique_id=83460026]
+shape = SubResource("BoxShape3D_0owt5")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallNR" unique_id=1350343110]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_o1tg2")
+
+[node name="CatWallLintelN" type="StaticBody3D" parent="Catacombs" unique_id=1632434518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -76.9)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CatWallLintelN" unique_id=1384888319]
+shape = SubResource("BoxShape3D_hyu0y")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CatWallLintelN" unique_id=1801091742]
+material_override = ExtResource("2_c01mt")
+mesh = SubResource("BoxMesh_lfilp")
+
+[node name="CataPillar1" type="StaticBody3D" parent="Catacombs" unique_id=241640388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -64)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CataPillar1" unique_id=2080727681]
+shape = SubResource("BoxShape3D_nu61c")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CataPillar1" unique_id=1262572844]
+material_override = ExtResource("3_nxtc6")
+mesh = SubResource("BoxMesh_e2bht")
+
+[node name="CataPillar2" type="StaticBody3D" parent="Catacombs" unique_id=1527749293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -64)
+
+[node name="col" type="CollisionShape3D" parent="Catacombs/CataPillar2" unique_id=138306128]
+shape = SubResource("BoxShape3D_a3hxr")
+
+[node name="mesh" type="MeshInstance3D" parent="Catacombs/CataPillar2" unique_id=1104523982]
+material_override = ExtResource("3_nxtc6")
+mesh = SubResource("BoxMesh_gcaob")
+
+[node name="SpawnPoints3" type="Node3D" parent="." unique_id=1901849186]
+
+[node name="Spawn10" type="Node3D" parent="SpawnPoints3" unique_id=323815970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -57)
+
+[node name="Spawn11" type="Node3D" parent="SpawnPoints3" unique_id=783264085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -57)
+
+[node name="Spawn12" type="Node3D" parent="SpawnPoints3" unique_id=792403120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -72)
+
+[node name="Spawn13" type="Node3D" parent="SpawnPoints3" unique_id=1720203919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -72)
+
+[node name="Spawn14" type="Node3D" parent="SpawnPoints3" unique_id=250715181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -75)
+
+[node name="WaveDirector3" type="Node3D" parent="." unique_id=759635111]
+script = ExtResource("8_jlsqs")
+spawn_group = "SpawnPoints3"
+wait_gate = "Gates/GateArmNorth"
+open_south = "Gates/GateCatSouth"
+open_gate = "Gates/GateCatNorth"
