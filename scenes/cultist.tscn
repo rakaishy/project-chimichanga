@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://daiojj6yineg1"]
 
 [ext_resource type="Script" uid="uid://c77govp5y2yji" path="res://scripts/cultist.gd" id="1_8nqta"]
+[ext_resource type="Material" path="res://materials/cultist_robe.tres" id="2_4o0s8"]
+[ext_resource type="Material" path="res://materials/eyes_cultist.tres" id="3_5e0sp"]
+[ext_resource type="BoxMesh" path="res://assets/meshes/eye_bar.tres" id="4_2dcsh"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6kwtl"]
 radius = 0.45
@@ -20,8 +23,20 @@ shape = SubResource("CapsuleShape3D_6kwtl")
 
 [node name="Robe" type="MeshInstance3D" parent="." unique_id=1429185469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = ExtResource("2_4o0s8")
 mesh = SubResource("BoxMesh_ag0xj")
 
 [node name="Hood" type="MeshInstance3D" parent="." unique_id=221511341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+material_override = ExtResource("2_4o0s8")
 mesh = SubResource("BoxMesh_4o0s8")
+
+[node name="EyesF" type="MeshInstance3D" parent="." unique_id=1860165654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.93, -0.24)
+material_override = ExtResource("3_5e0sp")
+mesh = ExtResource("4_2dcsh")
+
+[node name="EyesB" type="MeshInstance3D" parent="." unique_id=1152163891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.93, 0.24)
+material_override = ExtResource("3_5e0sp")
+mesh = ExtResource("4_2dcsh")

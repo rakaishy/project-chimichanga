@@ -398,6 +398,42 @@ is not running, and use the headless gate below instead.
     flicker pools, armory/catacombs/sanctum each torch-lit flagstones, gate
     close-ups show rusty plate on Armory gate + Sanctum win-gate; logs only
     pre-existing wave_director :87 noise.
+  - M9 3/3: enemy reskin IN PLACE — only `scenes/ghoul.tscn`/`scenes/cultist.tscn`
+    touched (scripts, collision, spawn logic untouched). New materials:
+    `ghoul_hide` (reuses rusty_metal_02, sickly-green tint 0.55/0.62/0.5,
+    uv1_scale 0.3, metallic 0), `cultist_robe` (brown_leather 0.4 m coverage,
+    dark-red tint 0.5/0.32/0.3, uv1_scale 0.5), `eyes_ghoul`/`eyes_cultist`
+    emissive-only (near-black albedo, emission_energy_multiplier 4.0 — keys
+    cross-checked against proven flame.tres/frost.tres). Shared
+    `assets/meshes/eye_bar.tres` BoxMesh 0.34/0.08/0.04 eye-bar nodes.
+  - Poly Haven API gotcha: AR-map variants (leather_red_02/03) have NO "Diffuse"
+    file kind (KeyError on the naive Diffuse lookup) — pick assets whose /files
+    kinds include Diffuse+nor_gl+Rough jpgs (brown_leather, fabric_leather_02).
+  - Enemy scene surgery via MCP: scene_open -> node_create under "/Ghoul"/"/Cultist"
+    (root prefix!) -> node_set_property -> scene_save; re-read saved .tscn from
+    disk to review. Hand-written uid-less primitive .tres (eye_bar.tres)
+    referenced path-only in MCP-saved scenes — accepted torch.tscn precedent.
+  - Editor CANONICALLY re-saves hand-written .tres when a scene loads them:
+    drops default-valued props (uv1_scale = Vector3(1,1,1) omitted), load_steps,
+    reorders props. Semantics kept; check `git diff` of such files, do not panic.
+  - eval-spawned enemies cast at once -> per-frame cultist.gd:63/65
+    `!is_inside_tree()` + look_at noise: SAME benign set-before-add_child
+    pattern as wave_director :87 (bolt parented to identity root on :66;
+    logger reports ~2 lines early). NOT a regression — and proves the
+    post-reskin cultist cast path still runs.
+  - Runtime OmniLight accumulation gotcha: eval-added lights PERSIST in the
+    same live run (they stack; a second one backlights enemies -> dark fronts;
+    25/20 washes fog near player). For a clean shot: fresh run
+    (project_manage stop + project_run), ONE frontal light energy 10 / range 8.
+  - Reflection probe proves VALUES parsed, not just key presence: get_property_list
+    enumerates every class property regardless of set values — read typed
+    members via the Variant handle instead (m.albedo_texture != null, m.uv1_scale,
+    m.emission); a WRONG member name still breaks the live game.
+  - Verified live (2026-11-19): probe -> [true, true, (0.5,0.5,0.5), true,
+    (0.45,0.75,1,1)]; close-up shot (eval-spawned ghoul/cultist at +-0.9/-2.4 m,
+    one 10/8 light): ghoul mottled rust-green hide + orange eye bar, cultist
+    grained dark-red leather + icy-blue glowing eyes; earlier dim-ambient shot
+    showed both eye bars glowing at distance; fresh-run logs clean.
 
 ## Verification gates (use these after every change)
 
