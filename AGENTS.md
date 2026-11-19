@@ -290,12 +290,27 @@ is not running, and use the headless gate below instead.
     despite a passing gate. Annotate: `var best_s: float = 1.0e18`.
  - `Node.get_child_count()`/`get_children().size()` vs engine's
    `get_child_count` — use `get_children().size()` in game_eval (safe).
- - Hitscan spells need no Area3D: chainlightning.gd (Node3D) does all work
-   in `_start()`, damages via duck-typed `take_damage`, draws MeshInstance3D
+ - Hitscan spells need no Area3D: chainlightning.gd (Node3D) resolves its
+   chain on the FIRST `_process` tick via a `_ready` latch (spawn transform
+   is final by then), damages via duck-typed `take_damage`, draws MeshInstance3D
    cylinder segments as CHILDREN (freed with the node on its LIFE timer).
-   Verified live: 3 ghouls hit for 10 each, bounce chains across 8 m
-   (out-of-range target correctly refused), mana 100→70, yellow segments
-   screenshot-confirmed.
+ - `MeshInstance3D` has NO `material` property: `seg.material = MAT` passes
+   the gate but breaks the LIVE game ("Invalid assignment of property or
+   key 'material' ... on MeshInstance3D" → EVAL_GAME_NOT_READY loop).
+   Assign `material_override` instead.
+ - Verified live (2026-11-19, honest re-run after the material_override fix):
+   wave spawns are GRADUAL — Entry Crypt had 0 then 2 ghouls at boot; a cast
+   with no targets is a no-op (0 segments), so poll before casting. With 2
+   ghouls teleported to 4.0/5.5 m ahead (`health = 9999`): cast slot 2 →
+   `_mana` 100→70 and `_cast_cd` 0.783 in the SAME eval, `ChainLightning`
+   node with 2 segment children, both ghouls read exactly 9989 (−10 x2,
+   bounce confirmed). Fresh screenshot: yellow glowing bolt; the first
+   segment reads as a near-wide teardrop because the spell spawns at
+   camera − 0.6 m and foreshortens toward the eye.
+ - wave_director.gd:87 sets `global_position` before `add_child` (node not
+   in tree yet): engine prints "Condition `!is_inside_tree()` ... Returning:
+   Transform3D()" but placement still resolves correctly (Main root is
+   identity). Pre-existing log noise in every run, harmless.
 
 ## Verification gates (use these after every change)
 

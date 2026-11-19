@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://o1nivmyidxhu"]
+
+[ext_resource type="Script" uid="uid://ve14djp3ckkf" path="res://scripts/chainlightning.gd" id="1_udunl"]
+
+[node name="ChainLightning" type="Node3D" unique_id=622386419]
+script = ExtResource("1_udunl")
