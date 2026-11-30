@@ -609,6 +609,24 @@ is not running, and use the headless gate below instead.
  - Arrow keys ALREADY bound to move_left/right/forward/backward in
    project.godot (keycodes 4194319..4194322) — user movement reports
    need no input-map edit.
+ - Enemy "generic block" look (user complaint): ghoul/cultist .tres HAD
+   PBR textures but uv1_scale 0.3/0.5 with uv1_world_triplanar=true —
+   one texture tile spans ~2-3.3 m while bodies are 0.8-1.5 m → the
+   pattern is larger than the creature = flat tint. Also normal_enabled
+   was FALSE in the .tres despite normal_texture set (bumps inert).
+   Fix via MCP material_manage set_param (persisted to disk, verified by
+   grep): uv1_scale 2.2 (ghoul) / 2.0 (cultist) local triplanar
+   (uv1_world_triplanar=false so pattern follows the body while
+   walking), normal_enabled=true, tints ghoul olive-slime
+   Color(0.48,0.55,0.42,1) over rusty_metal, cultist wine
+   Color(0.5,0.24,0.2,1) over brown_leather. LIVE proof: enemies
+   tp'ed 2.6 m and 6.0 m in front, 1152 screenshots show mottled
+   organic detail + glowing eyes (no gd touched, headless gate N/A;
+   editor load + run = validation). Wave 1 spawns ghoul×2 — identical
+   pair in proof is the SPAWN_TABLE, not a material mix-up.
+   Bonus: the "floating orange rounded rect" in earlier screenshots is
+   the lit rusty iron gate in view (env), NOT EndRect (which is a
+   full-screen veil whose gd only tweens color alpha).
 
 ## Verification gates (use these after every change)
 

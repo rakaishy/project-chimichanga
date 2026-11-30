@@ -1,15 +1,14 @@
-[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://22lu4qldypsd"]
 
 [ext_resource type="Texture2D" uid="uid://kiecbq5toxx7" path="res://assets/textures/rusty_metal_02_albedo.jpg" id="1_a"]
 [ext_resource type="Texture2D" uid="uid://cglimj1h07qcu" path="res://assets/textures/rusty_metal_02_normal.jpg" id="2_n"]
 [ext_resource type="Texture2D" uid="uid://bn0jjswomn66x" path="res://assets/textures/rusty_metal_02_roughness.jpg" id="3_r"]
 
 [resource]
-albedo_color = Color(0.55, 0.62, 0.5, 1)
-metallic = 0.0
+albedo_color = Color(0.48, 0.55, 0.42, 1)
 albedo_texture = ExtResource("1_a")
 roughness_texture = ExtResource("3_r")
+normal_enabled = true
 normal_texture = ExtResource("2_n")
+uv1_scale = Vector3(2.2, 2.2, 2.2)
 uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.3, 0.3, 0.3)
