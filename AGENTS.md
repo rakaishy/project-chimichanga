@@ -589,6 +589,26 @@ is not running, and use the headless gate below instead.
    (wave_director.gd, gated clean, print gone).
  - Eval-probe rule (tightened): a COMPILE-failing game_eval is as dangerous as
    a runtime member typo — probe only members verified via get_class/binary.
+ - HUD health readout (user-facing gap: top-left bars read as mana/cd, HP
+   was internal-only). Added via MCP node_create to Hud: HpBg + HpFill
+   ColorRects (bar 28..268 px, red fill over dark bg) and HealthLabel
+   ("HP 100", font 16, right of bar). Chose ColorRect over ProgressBar to
+   match the EndRect precedent — ProgressBar fill needs theme StyleBoxFlat
+   SubResources which are awkward to author through MCP, while ColorRect
+   offset math mirrors existing gd. player.gd: _update_hp_hud() per frame —
+   label `"HP " + str(int(_hp))`, fill `offset_right = 28.0 + 240.0*(_hp/HP_MAX)`
+   (HP_MAX=100). LIVE proof: eval set _hp=45; post-respawn settle read
+   _hp 88 with label "HP 88" and offset_right 239.2 = 28+240*0.88 EXACT;
+   1152 screenshot shows red bar at ~76 % + "HP 76" over mana/cd bars.
+   Note: MCP node paths in the EDITED scene include the root name
+   (/Player/Hud/X) — unlike game_eval runtime paths.
+ - MCP bridge can silently disconnect: if the user closes the GUI editor,
+   every godot-ai call throws PLUGIN_DISCONNECTED; relaunch
+   `godot --path . --editor` (nohup, background) and wait ~8 s for the
+   plugin to adopt the server before retrying.
+ - Arrow keys ALREADY bound to move_left/right/forward/backward in
+   project.godot (keycodes 4194319..4194322) — user movement reports
+   need no input-map edit.
 
 ## Verification gates (use these after every change)
 

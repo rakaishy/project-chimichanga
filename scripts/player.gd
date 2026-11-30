@@ -57,6 +57,8 @@ var _end_t := 0.0
 var _end_rect: ColorRect = null
 var _end_label: Label = null
 var _lives_label: Label = null
+var _hp_fill: ColorRect = null
+var _hp_label: Label = null
 
 func _process(delta: float) -> void:
 	# lazy fetch: an instanced scene's children may not exist at _init,
@@ -71,6 +73,8 @@ func _process(delta: float) -> void:
 		_end_rect = get_node("Hud/EndRect")
 		_end_label = get_node("Hud/EndLabel")
 		_lives_label = get_node("Hud/LivesLabel")
+		_hp_fill = get_node("Hud/HpFill")
+		_hp_label = get_node("Hud/HealthLabel")
 		_pitch_node.position = Vector3(0.0, EYE, 0.0)
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -81,6 +85,7 @@ func _process(delta: float) -> void:
 		_yaw -= _md.x * SENS
 		_pitch_v = clampf(_pitch_v - _md.y * SENS, -1.45, 1.45)
 	_md = Vector2.ZERO
+	_update_hp_hud()
 	rotation.y = _yaw
 	_pitch_node.rotation.x = _pitch_v
 	# FOV punch while sprinting
@@ -255,6 +260,13 @@ func show_victory() -> void:
 	_end_label.text = "VICTORY"
 	_end_label.modulate = Color(1.0, 0.82, 0.3, 1.0)
 	_end_t = 2.5
+
+func _update_hp_hud() -> void:
+	# health readout: red fill width over HpBg + numeric label
+	if _hp_label != null:
+		_hp_label.text = "HP " + str(int(_hp))
+	if _hp_fill != null:
+		_hp_fill.offset_right = 28.0 + 240.0 * (_hp / HP_MAX)
 
 func _input(eevent: InputEvent) -> void:
 	if eevent is InputEventMouseMotion:

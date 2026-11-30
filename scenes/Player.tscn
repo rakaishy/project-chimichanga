@@ -137,3 +137,24 @@ offset_right = 180.0
 offset_bottom = -8.0
 theme_override_font_sizes/font_size = 16
 text = "LIVES 5"
+
+[node name="HpBg" type="ColorRect" parent="Hud" unique_id=715889243]
+offset_left = 28.0
+offset_top = 2.0
+offset_right = 268.0
+offset_bottom = 24.0
+color = Color(0.08, 0.09, 0.14, 0.85)
+
+[node name="HpFill" type="ColorRect" parent="Hud" unique_id=1945346781]
+offset_left = 28.0
+offset_top = 2.0
+offset_right = 268.0
+offset_bottom = 24.0
+color = Color(0.72, 0.16, 0.13, 0.95)
+
+[node name="HealthLabel" type="Label" parent="Hud" unique_id=585997217]
+offset_left = 278.0
+offset_right = 380.0
+offset_bottom = 25.0
+theme_override_font_sizes/font_size = 16
+text = "HP 100"
