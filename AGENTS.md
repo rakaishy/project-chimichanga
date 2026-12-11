@@ -628,6 +628,23 @@ is not running, and use the headless gate below instead.
    the lit rusty iron gate in view (env), NOT EndRect (which is a
    full-screen veil whose gd only tweens color alpha).
 
+### Godot 4.7 / MCP gotchas (learned on 2026-12-11, post-M10: crosshair)
+  - Original Hud/Crosshair was an 8x8 ColorRect pixel-pinned at offsets
+    (572,320)-(580,328): centered ONLY at 1152x648, drifted off the aim
+    point at any other window size. Fix = all four anchors 0.5 + symmetric
+    offsets: Crosshair became a 2x16 vertical bar (-1,-8,1,8) and new
+    sibling CrosshairH a 16x2 horizontal bar (-8,-1,8,1), both
+    Color(0.95,0.95,0.95,0.85) → resolution-independent "+" cross.
+    LIVE proof: 1152 game screenshot shows white "+" dead-center over
+    the corridor (no gd touched, headless gate N/A; editor save + run =
+    validation).
+  - Setting the four anchor_* props individually via node_set_property
+    makes Godot derive and persist `anchors_preset = 8` on scene_save —
+    harmless; the .tscn diff stays minimal and round-trips clean.
+  - Code-mode `execute` has NO setTimeout/sleep (ReferenceError): to let
+    a game run warm up, use separate tool calls or read project_run's
+    game_status.ready / elapsed_msec — never sleep inside execute.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:
