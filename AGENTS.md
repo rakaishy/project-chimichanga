@@ -645,6 +645,50 @@ is not running, and use the headless gate below instead.
     a game run warm up, use separate tool calls or read project_run's
     game_status.ready / elapsed_msec — never sleep inside execute.
 
+### Godot 4.7 / MCP gotchas (learned on 2026-12-11, post-M10: enemy polish batch)
+  - Enemy-vs-structure collision re-verified LIVE after a user pass-through
+    report: ghoul stopped at z=-15.72 against the CLOSED GateNorth
+    (is_on_wall true, velocity zeroed) and, in the prior run, 1.15 m short
+    of Pillar1 (is_on_wall true). Project-wide grep: ZERO
+    collision_layer/collision_mask overrides — walls/pillars/gates are all
+    StaticBody3D on default layer 1/mask 1, so the mechanism is uniform.
+    A perimeter wall can't be "passed through" by a chaser at all: the
+    player can never stand outside one, so the ghoul never paths into it.
+    Cultist bolts still ignore geometry BY DESIGN (M6 distance-based hit
+    test) — if a "pass-through" report is really about bolts, that is the
+    bolt, not the enemy body.
+  - UndoRedo rollback BIT AGAIN (3rd occurrence, script level): the four
+    script_patch writes to player.gd landed ok, then the undoable scene
+    ops (node_create/node_set_property/scene_save for Hud/BuffLabel) in the
+    SAME increment silently reverted player.gd on disk — `git diff --stat`
+    listed every other touched file but NOT player.gd (grep markers = 0,
+    tail ended at `_input`). fx.gd/pickup.gd (untracked) survived. Rule
+    re-confirmed: after ANY undoable node/scene op following script patches,
+    re-verify every patched file on disk (grep + tail) before running or
+    committing; re-apply lost patches via script_patch and re-gate.
+  - game_eval code must be PURE GDScript: no `;` statement separators and
+    no `{}` blocks (JS habits) — either is a parse error that BREAKS the
+    live game (EVAL_COMPILE_ERROR + loop stall; recovery = project_manage
+    stop + project_run). Indentation-based blocks only, one statement per
+    line.
+  - New HUD node: `Hud/BuffLabel` (Label, offsets 28/30..380/55, modulate
+    orange (1,0.62,0.15), font 16 via theme_override) added under /Player/Hud
+    via MCP node_create + node_set_property + scene_save; player.gd fetches
+    it in the same lazy `_process` block as HealthLabel.
+  - Verified live (gate=0 on all 9 touched .gd): spawn burst (GPUParticles3D
+    child present + scale-in lerped 0.35→1.0, `_spawn_t` read 0.35); death
+    cycle (`_dying` true, CollisionShape3D disabled, full 1.5 s
+    fall/hold/sink then freed; green debris particles visible in a 1152
+    screenshot); health pickup (Area3D spawn at player → body_entered →
+    `_hp` 50→80 EXACT, pickup freed); boost (`_dmg_mult` 2.0 / `_dmg_t` 10,
+    "DMG x2 2.0" label in screenshot); ember dart under buff 9999→9931
+    (−68 = 34×2). Random drop ROLLS (22% health / 16% boost) are
+    code-verified only — neither roll fired in the two test kills, so the
+    pickup path was proven via direct `Pickup.spawn` eval instead.
+  - Known-benign cultist cast noise shifted lines after the +59-line enemy
+    patch: `cultist.gd:82/84 !is_inside_tree()/look_at` = old 63/65. Not a
+    regression; loop stayed live through 57 such prints.
+
 ## Verification gates (use these after every change)
 
 GDScript lint/type check, works with or without the editor open:

@@ -18,9 +18,15 @@ func _physics_process(delta: float) -> void:
 	global_transform.origin.y -= SINK * delta
 	for b in get_overlapping_bodies():
 		if b.has_method("take_damage"):
-			b.take_damage(DAMAGE)
+			b.take_damage(DAMAGE * _dmg_mult())
 			queue_free()
 			return
 		elif b is StaticBody3D:
 			queue_free()
 			return
+
+func _dmg_mult() -> float:
+	var pl: Variant = get_tree().current_scene.get_node("Player")
+	if pl != null and pl.has_method("damage_multiplier"):
+		return pl.damage_multiplier()
+	return 1.0

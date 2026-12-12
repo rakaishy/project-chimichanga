@@ -56,8 +56,14 @@ func _bomb() -> void:
 	for c in cs.get_children():
 		if c is CharacterBody3D and str(c.name) != "Player" and c.has_method("take_damage"):
 			if c.global_position.distance_to(_to) <= AOE_RADIUS:
-				c.take_damage(DAMAGE)
+				c.take_damage(DAMAGE * _dmg_mult())
 	_explode_vfx()
+
+func _dmg_mult() -> float:
+	var pl: Variant = get_tree().current_scene.get_node("Player")
+	if pl != null and pl.has_method("damage_multiplier"):
+		return pl.damage_multiplier()
+	return 1.0
 
 func _explode_vfx() -> void:
 	var fl: MeshInstance3D = MeshInstance3D.new()

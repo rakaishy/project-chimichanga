@@ -175,3 +175,11 @@ offset_top = -1.0
 offset_right = 8.0
 offset_bottom = 1.0
 color = Color(0.95, 0.95, 0.95, 0.85)
+
+[node name="BuffLabel" type="Label" parent="Hud" unique_id=1300135388]
+modulate = Color(1, 0.62, 0.15, 1)
+offset_left = 28.0
+offset_top = 30.0
+offset_right = 380.0
+offset_bottom = 55.0
+theme_override_font_sizes/font_size = 16
