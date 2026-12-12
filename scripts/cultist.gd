@@ -10,15 +10,35 @@ const MIN_DIST := 7.0
 const MAX_DIST := 13.0
 const BOLT_Y := 1.25
 const LEAD := 0.3
+const HEALTH_DROP := 0.22
+const BOOST_DROP := 0.16
+const FALL_T := 0.45
+const HOLD_T := 0.55
+const SINK_T := 0.5
+const FX := preload("res://scripts/fx.gd")
+const PICKUP := preload("res://scripts/pickup.gd")
 
 var health := HEALTH
 var _cast_cd := 1.2
+var _dying := false
+var _die_t := 0.0
+var _die_basis: Basis = Basis.IDENTITY
+var _spawn_t := -1.0
 var _strafe := 1.0
 var _strafe_timer := 0.0
 var _slow_t := 0.0
 var _slow_f := 1.0
 
 func _physics_process(delta: float) -> void:
+	if _dying:
+		_die_anim(delta)
+		return
+	if _spawn_t < 0.0:
+		_spawn_t = 0.0
+		FX.burst(self, Color(0.7, 0.25, 0.2), 22)
+	elif _spawn_t < 0.35:
+		_spawn_t += delta
+		scale = Vector3.ONE * lerpf(0.35, 1.0, minf(1.0, _spawn_t / 0.35))
 	_cast_cd = maxf(0.0, _cast_cd - delta)
 	_strafe_timer -= delta
 	_slow_t -= delta
@@ -28,8 +48,7 @@ func _physics_process(delta: float) -> void:
 		_strafe_timer = 2.6
 		_strafe = -_strafe
 	if health <= 0.0:
-		# die like the ghoul: the director prunes the freed reference
-		queue_free()
+		_start_death()
 		return
 	var pl: Variant = get_tree().current_scene.get_node("Player")
 	if pl == null:
@@ -66,9 +85,43 @@ func _physics_process(delta: float) -> void:
 		get_tree().current_scene.add_child(b)
 
 func take_damage(amount: float) -> void:
+	if _dying:
+		return
 	health -= amount
 	if health <= 0.0:
-		queue_free()
+		_start_death()
+
+func _start_death() -> void:
+	_dying = true
+	_die_t = 0.0
+	_die_basis = basis
+	velocity = Vector3.ZERO
+	for c in get_children():
+		if c is CollisionShape3D:
+			(c as CollisionShape3D).disabled = true
+	FX.burst(self, Color(0.7, 0.25, 0.2), 26)
+	_maybe_drop()
+
+func _maybe_drop() -> void:
+	var cs: Node = get_tree().current_scene
+	var at: Vector3 = global_position
+	if randf() < HEALTH_DROP:
+		PICKUP.spawn(cs, at, "health")
+	if randf() < BOOST_DROP:
+		PICKUP.spawn(cs, at, "boost")
+
+func _die_anim(delta: float) -> void:
+	_die_t += delta
+	if _die_t <= FALL_T:
+		var k: float = _die_t / FALL_T
+		var e: float = k * k * (3.0 - 2.0 * k)
+		basis = _die_basis * Basis(Vector3(1.0, 0.0, 0.0), -PI * 0.5 * e)
+	elif _die_t <= FALL_T + HOLD_T:
+		pass
+	else:
+		global_position.y -= 2.4 * delta
+		if _die_t >= FALL_T + HOLD_T + SINK_T:
+			queue_free()
 
 func apply_slow(f: float, secs: float) -> void:
 	# re-slow: keep the stronger factor and the longer timer
